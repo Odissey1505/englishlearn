@@ -230,6 +230,40 @@ body { font-family: var(--font-body); color: var(--ink); background: var(--paper
 @media (prefers-reduced-motion: reduce) { .course-card-midnight .cm-glow, .course-card-midnight .cm-node-1 { animation: none; } .course-card-midnight .cm-line { animation: none; stroke-dashoffset: 0; } }
 .course-card-cta { display: inline-flex; align-items: center; gap: 6px; font-family: inherit; font-size: 13px; font-weight: 600; color: var(--accent-deep); margin-left: auto; }
 
+/* ── Каталог курсів (вкладка Courses) ── */
+.iw-catalog-grid { margin-bottom: 44px; }
+.course-card.has-footer { cursor: pointer; }
+.course-card:focus-visible { outline: 2px solid var(--accent-deep); outline-offset: 3px; }
+.iw-catalog-foot { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 2px -26px -26px; padding: 14px 26px; background: color-mix(in srgb, var(--cream-2) 70%, transparent); border-top: 1px solid var(--line); cursor: default; }
+.iw-catalog-meta { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--ink-2); font-weight: 500; }
+.iw-catalog-ready { color: var(--ink-3); font-weight: 400; }
+.iw-catalog-prog { flex: 1; }
+.course-card-midnight .iw-catalog-foot { background: rgba(8, 12, 26, 0.55); border-top-color: rgba(170, 181, 209, 0.22); }
+.course-card-midnight .iw-catalog-meta { color: #C7D2FE; }
+.course-card-midnight .iw-catalog-ready { color: #8F9BBC; }
+.course-card-midnight .iw-progress-head, .course-card-midnight .iw-progress-head strong { color: #DDE3FF; }
+/* Таймлайн живе в .cm-stats, тож завжди стоїть над статистикою — з футером чи без */
+.course-card-midnight .cm-stats .cm-timeline { left: -26px; right: -26px; width: auto; bottom: calc(100% + 2px); }
+.iw-catalog-section { margin-top: 8px; }
+.iw-catalog-note { margin: -6px 0 18px; font-size: 14px; color: var(--ink-3); }
+/* Модалка «Доступ учнів» */
+.iw-access-opt { display: flex; align-items: center; gap: 10px; margin: 16px 0 0; font-size: 14px; color: var(--text); cursor: pointer; }
+.iw-access-opt input { width: 17px; height: 17px; accent-color: var(--sage-deep); }
+.iw-access-search { margin: 16px 0 12px; }
+.iw-access-error { color: var(--terracotta-deep); font-size: 13px; }
+.iw-access-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; max-height: 46vh; overflow: auto; }
+.iw-access-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); transition: border-color .15s ease, background .15s ease; }
+.iw-access-row.is-on { border-color: color-mix(in srgb, var(--sage-deep) 45%, var(--border)); background: color-mix(in srgb, var(--sage) 10%, var(--surface)); }
+.iw-access-who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.iw-access-name { font-weight: 600; font-size: 14.5px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.iw-access-sub { font-size: 12.5px; color: var(--text-muted); }
+.iw-access-total { margin: 12px 0 0; font-size: 12.5px; color: var(--text-muted); }
+@media (max-width: 560px) {
+  .iw-access-row { flex-wrap: wrap; }
+  .iw-access-who { flex-basis: calc(100% - 100px); }
+  .iw-access-row .iw-btn:first-of-type { margin-left: auto; }
+}
+
 .page { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 48px 28px 80px; }
 .page-header { margin-bottom: 48px; max-width: 760px; }
 .page-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-2); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 16px; }
@@ -8767,6 +8801,7 @@ function App({ session, onLogout }) {
           </div>
         )}
         {interactiveRoute && <InteractiveCourseHost key={route.courseId} route={route} session={session} isTeacher={isTeacher} canSeeCourse={canSeeCourse} canSeeLesson={canSeeLesson} isLessonCompleted={isLessonCompleted} permissions={permissions} setRoute={setRoute} goBack={canGoBack ? goBack : goHome} goHome={goHome} theme={theme} />}
+        {route.page === 'courses' && <CoursesCatalogPage session={session} isTeacher={isTeacher} permissions={permissions} goHome={goHome} goCourse={goCourse} setRoute={setRoute} />}
         {route.page === 'course' && !interactiveRoute && <CoursePage courseId={route.courseId} goHome={goHome} goLesson={goLesson} canSeeLesson={canSeeLesson} isLessonCompleted={isLessonCompleted} isTeacher={isTeacher} session={session} setRoute={setRoute} canSeeVocabWord={canSeeVocabWord} />}
         {route.page === 'lesson' && !interactiveRoute && <LessonPage courseId={route.courseId} lessonId={route.lessonId} goHome={goHome} goCourse={goCourse} goLesson={goLesson} favorites={favorites} toggleFavorite={toggleFavorite} canSeeLesson={canSeeLesson} isTeacher={isTeacher} session={session} />}
         {route.page === 'grammar' && <GrammarBank key={route.topic || 'gb'} initialTopic={route.topic} goHome={goHome} setRoute={setRoute} session={session} canSeeLesson={canSeeLesson} isTeacher={isTeacher} />}
@@ -8796,13 +8831,13 @@ function App({ session, onLogout }) {
 // Спільний опис розділів: верхнє меню (desktop) і нижня панель (mobile).
 // pages — які сторінки підсвічують цей розділ як активний.
 function getNavLinks(isTeacher, pendingHomeworkCount = 0) {
-  const firstCourseId = COURSES[0] ? COURSES[0].id : null;
   const links = [
     { key: 'home', label: isTeacher ? 'Library' : 'Home', short: isTeacher ? 'Library' : 'Home', icon: isTeacher ? BookOpen : Home, pages: ['home'] },
     { key: 'grammar', label: 'Grammar Bank', short: 'Grammar', icon: Brain, pages: ['grammar'] },
     { key: 'vocabulary', label: 'Vocabulary Bank', short: 'Vocab', icon: Library, pages: ['vocabulary', 'vocab-course', 'vocab-lesson', 'flashcards'] },
   ];
-  if (firstCourseId) links.push({ key: 'course', label: isTeacher ? 'Courses' : 'Мої курси', short: isTeacher ? 'Courses' : 'Курси', icon: MapIcon, pages: ['course', 'lesson'], route: { page: 'course', courseId: firstCourseId } });
+  // Courses → каталог усіх курсів; конкретний курс відкривається кліком на картку
+  if (COURSES.length) links.push({ key: 'courses', label: isTeacher ? 'Courses' : 'Мої курси', short: isTeacher ? 'Courses' : 'Курси', icon: MapIcon, pages: ['courses', 'course', 'lesson'], route: { page: 'courses' } });
   if (isTeacher) links.push({ key: 'students', label: 'Учні', short: 'Учні', icon: Users, pages: ['students', 'student', 'homework-review'], badge: pendingHomeworkCount > 0 ? pendingHomeworkCount : null });
   return links;
 }
@@ -8936,7 +8971,6 @@ function MobileTabBar({ route, setRoute, isTeacher, pendingHomeworkCount }) {
 }
 
 function Hero({ query, setQuery, setRoute, totalLessons }) {
-  const firstCourse = COURSES[0];
   const searchRef = useRef(null);
   const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || '');
   // ⌘K / Ctrl+K — фокус на пошуку
@@ -8965,7 +8999,7 @@ function Hero({ query, setQuery, setRoute, totalLessons }) {
           </div>
         </div>
         <div className="quick-buttons">
-          {firstCourse && <button className="quick-btn" onClick={() => setRoute({ page: 'course', courseId: firstCourse.id })}><MapIcon size={15} /> {firstCourse.title}</button>}
+          {COURSES.length > 0 && <button className="quick-btn" onClick={() => setRoute({ page: 'courses' })}><MapIcon size={15} /> Усі курси</button>}
           <button className="quick-btn" onClick={() => setRoute({ page: 'grammar' })}><Brain size={15} /> Grammar Bank</button>
           <button className="quick-btn" onClick={() => setRoute({ page: 'vocabulary' })}><Library size={15} /> Vocabulary Bank</button>
         </div>
@@ -9126,23 +9160,14 @@ function CourseGrid({ courses, goCourse }) {
 
 // Преміальна обкладинка інтерактивного курсу (Tense Instinct · Midnight Academy).
 // Стилі — .course-card-midnight (ізольовані, решту карток не зачіпають).
-function MidnightCourseCard({ course, goCourse, delay = 0 }) {
+function MidnightCourseCard({ course, goCourse, delay = 0, footer = null }) {
   const totalLessons = course.units.reduce((sum, u) => sum + u.lessons.length, 0);
   const open = () => goCourse(course.id);
   return (
-    <article className="course-card course-card-midnight" style={{ animationDelay: `${delay}ms` }} onClick={open}
+    <article className={cx('course-card course-card-midnight', footer && 'has-footer')} style={{ animationDelay: `${delay}ms` }} onClick={open}
       role="link" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } }}
       aria-label={`${course.title} — ${course.subtitle}`}>
       <div className="cm-glow" aria-hidden="true" />
-      <svg className="cm-timeline" viewBox="0 0 320 60" aria-hidden="true" preserveAspectRatio="none">
-        <defs>
-          <linearGradient id="cmLine" x1="0" x2="1"><stop offset="0" stopColor="#A78BFA" /><stop offset=".5" stopColor="#38BDF8" /><stop offset="1" stopColor="#2DD4BF" /></linearGradient>
-        </defs>
-        <line x1="8" y1="30" x2="312" y2="30" stroke="url(#cmLine)" strokeWidth="2" strokeLinecap="round" className="cm-line" />
-        {[40, 160, 280].map((x, i) => <circle key={x} cx={x} cy="30" r={i === 1 ? 6 : 4.5} className={`cm-node cm-node-${i}`} />)}
-        <path d="M70 30 q 15 -18 30 0 t 30 0" className="cm-wave" />
-        <path d="M190 30 h 60" className="cm-span" />
-      </svg>
       <div className="course-card-top">
         <div className="cm-icon" aria-hidden="true">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /><path d="M3 12h2M19 12h2" /></svg>
@@ -9157,20 +9182,31 @@ function MidnightCourseCard({ course, goCourse, delay = 0 }) {
       {course.subtitle && <div className="cm-subtitle">{course.subtitle}</div>}
       {course.description && <p className="course-card-desc cm-desc">{course.description}</p>}
       <div className="course-card-stats cm-stats">
+        <svg className="cm-timeline" viewBox="0 0 320 60" aria-hidden="true" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="cmLine" x1="0" x2="1"><stop offset="0" stopColor="#A78BFA" /><stop offset=".5" stopColor="#38BDF8" /><stop offset="1" stopColor="#2DD4BF" /></linearGradient>
+          </defs>
+          <line x1="8" y1="30" x2="312" y2="30" stroke="url(#cmLine)" strokeWidth="2" strokeLinecap="round" className="cm-line" />
+          {[40, 160, 280].map((x, i) => <circle key={x} cx={x} cy="30" r={i === 1 ? 6 : 4.5} className={`cm-node cm-node-${i}`} />)}
+          <path d="M70 30 q 15 -18 30 0 t 30 0" className="cm-wave" />
+          <path d="M190 30 h 60" className="cm-span" />
+        </svg>
         <span><strong>{totalLessons}</strong>lessons</span>
         <span className="course-card-stat-divider" />
         <span><strong>{course.units.length}</strong>units</span>
         <span className="course-card-cta cm-cta">Enter course <ArrowRight size={13} /></span>
       </div>
+      {footer}
     </article>
   );
 }
 
-function CourseCard({ course, goCourse, delay = 0 }) {
-  if (course.cardVariant === 'midnight') return <MidnightCourseCard course={course} goCourse={goCourse} delay={delay} />;
+function CourseCard({ course, goCourse, delay = 0, footer = null }) {
+  if (course.cardVariant === 'midnight') return <MidnightCourseCard course={course} goCourse={goCourse} delay={delay} footer={footer} />;
   const totalLessons = course.units.reduce((sum, u) => sum + u.lessons.length, 0);
   return (
-    <article className={`course-card accent-${course.accent || 'sage'}`} style={{ animationDelay: `${delay}ms` }} onClick={() => goCourse(course.id)}>
+    <article className={cx('course-card', `accent-${course.accent || 'sage'}`, footer && 'has-footer')} style={{ animationDelay: `${delay}ms` }} onClick={() => goCourse(course.id)}
+      role="link" tabIndex={0} onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); goCourse(course.id); } }}>
       <div className="course-card-top">
         <div className="course-card-icon"><MapIcon size={24} /></div>
         <div className="course-card-badges">
@@ -9187,6 +9223,7 @@ function CourseCard({ course, goCourse, delay = 0 }) {
         <span><strong>{totalLessons}</strong>{totalLessons === 1 ? 'lesson' : 'lessons'}</span>
         <span className="course-card-cta">Explore course <ArrowRight size={13} /></span>
       </div>
+      {footer}
     </article>
   );
 }
@@ -9208,6 +9245,246 @@ function CoursesStrip({ goCourse }) {
         })}
       </div>
     </section>
+  );
+}
+
+// ═══════════════════════════════════════════════════════════
+// Каталог курсів (вкладка Courses / «Мої курси»)
+// ═══════════════════════════════════════════════════════════
+// • Вчитель бачить усі курси платформи + окремі застосунки. На кожній
+//   картці — скільки учнів мають доступ і кнопка «Доступ учнів».
+// • Учень бачить лише відкриті йому курси з прогресом.
+// • Курс відкривається детально лише після кліку на картку.
+
+// Уроки інтерактивного курсу, які вже мають контент (не «Coming soon»)
+function courseReadyLessonIds(course) {
+  const ids = [];
+  course.units.forEach(u => u.lessons.forEach(l => {
+    if (course.kind !== 'interactive' || l.status === 'ready') ids.push(l.id);
+  }));
+  return ids;
+}
+
+// Нижня смужка на картці курсу. Кліки всередині не відкривають курс.
+function CourseCardFooter({ children }) {
+  const stop = (e) => e.stopPropagation();
+  return <div className="iw-catalog-foot" onClick={stop} onKeyDown={stop}>{children}</div>;
+}
+
+function CoursesCatalogPage({ session, isTeacher, permissions, goHome, goCourse, setRoute }) {
+  const [accessCounts, setAccessCounts] = useState(null); // Map course_id → кількість учнів
+  const [accessCourse, setAccessCourse] = useState(null);
+
+  async function loadCounts() {
+    const { data, error } = await window.SB.from('course_access').select('course_id, student_id');
+    if (error) { setAccessCounts(new Map()); return; }
+    const m = new Map();
+    (data || []).forEach(r => m.set(r.course_id, (m.get(r.course_id) || 0) + 1));
+    setAccessCounts(m);
+  }
+  useEffect(() => { if (isTeacher) loadCounts(); }, [isTeacher]);
+
+  const courses = isTeacher ? COURSES : COURSES.filter(c => permissions.courseAccess.has(c.id));
+  const progress = useMemo(() => {
+    const m = new Map();
+    if (!isTeacher) courses.forEach(c => m.set(c.id, buildCourseProgress(c, permissions.lessonAccess, permissions.completions)));
+    return m;
+  }, [isTeacher, permissions]);
+
+  return (
+    <main className="page iw-catalog">
+      <Crumbs items={[{ label: isTeacher ? 'Library' : 'Home', onClick: goHome }, { label: isTeacher ? 'Courses' : 'Мої курси', current: true }]} />
+      <PageHeader
+        eyebrow={isTeacher ? 'Courses' : 'Мої курси'}
+        title={isTeacher ? <React.Fragment>Усі <em>курси</em></React.Fragment> : <React.Fragment>Мої <em>курси</em></React.Fragment>}
+        subtitle={isTeacher
+          ? 'Обери курс, щоб відкрити його детально. Кнопка «Доступ учнів» відкриває або закриває курс для кожного учня.'
+          : 'Курси, які відкрив тобі вчитель. Натисни на курс, щоб побачити уроки.'}
+      />
+
+      {courses.length === 0 ? (
+        <EmptyState art="notebook" title="Курсів поки немає" text="Попроси вчителя відкрити тобі курс — і він з'явиться тут." action={<IwButton onClick={goHome}>На головну</IwButton>} />
+      ) : (
+        <div className="course-grid iw-catalog-grid">
+          {courses.map((c, i) => {
+            let footer = null;
+            if (isTeacher) {
+              const n = accessCounts ? (accessCounts.get(c.id) || 0) : null;
+              const ready = courseReadyLessonIds(c).length;
+              const total = c.units.reduce((a, u) => a + u.lessons.length, 0);
+              footer = (
+                <CourseCardFooter>
+                  <span className="iw-catalog-meta">
+                    <Users size={15} aria-hidden="true" />
+                    {n == null ? 'Рахую учнів…' : n === 0 ? 'Ще нікому не відкрито' : `Відкрито ${n} ${pluralUk(n, 'учню', 'учням', 'учням')}`}
+                    {c.kind === 'interactive' && ready < total && <span className="iw-catalog-ready"> · готово {ready} з {total} уроків</span>}
+                  </span>
+                  <IwButton size="sm" variant="secondary" icon={Unlock} onClick={() => setAccessCourse(c)}>Доступ учнів</IwButton>
+                </CourseCardFooter>
+              );
+            } else {
+              const p = progress.get(c.id);
+              footer = p && (
+                <CourseCardFooter>
+                  <ProgressBar value={p.completed} max={Math.max(p.visible, 1)} tone={p.visible && p.completed === p.visible ? 'sage' : 'terracotta'}
+                    label="Пройдено" valueLabel={`${p.completed} / ${p.visible} відкритих`} size="sm" className="iw-catalog-prog" />
+                </CourseCardFooter>
+              );
+            }
+            return <CourseCard key={c.id} course={c} goCourse={goCourse} delay={i * 60} footer={footer} />;
+          })}
+        </div>
+      )}
+
+      {isTeacher && EXTERNAL_COURSES.length > 0 && (
+        <section className="iw-catalog-section">
+          <h2 className="iw-home-h">Окремі застосунки</h2>
+          <p className="iw-catalog-note">Сюжетні курси, що живуть у власних застосунках і підхоплюють акаунт Inkwell.</p>
+          <ExternalCoursesList />
+        </section>
+      )}
+
+      {accessCourse && (
+        <CourseAccessModal course={accessCourse} session={session} setRoute={setRoute}
+          onClose={() => setAccessCourse(null)} onChanged={loadCounts} />
+      )}
+    </main>
+  );
+}
+
+// Модалка «Доступ учнів до курсу» — ті самі таблиці, що й у картці учня:
+// course_access (курс) і lesson_access (уроки).
+function CourseAccessModal({ course, session, setRoute, onClose, onChanged }) {
+  const [students, setStudents] = useState(null);
+  const [courseAccess, setCourseAccess] = useState(new Set());   // student_id
+  const [lessonAccess, setLessonAccess] = useState(new Set());   // `${student_id}:${lesson_id}`
+  const [error, setError] = useState('');
+  const [q, setQ] = useState('');
+  const [busy, setBusy] = useState(null);
+  const interactive = course.kind === 'interactive';
+  const readyIds = useMemo(() => courseReadyLessonIds(course), [course]);
+  const totalLessons = course.units.reduce((a, u) => a + u.lessons.length, 0);
+  const [withLessons, setWithLessons] = useState(interactive && readyIds.length > 0);
+
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      const [st, ca, la, lc] = await Promise.all([
+        window.SB.from('profiles').select('id, display_name, username, created_at').eq('role', 'student').order('display_name', { ascending: true }),
+        window.SB.from('course_access').select('student_id').eq('course_id', course.id),
+        window.SB.from('lesson_access').select('student_id, lesson_id').eq('course_id', course.id),
+        window.SB.from('lesson_completions').select('student_id, lesson_id').eq('course_id', course.id),
+      ]);
+      if (!alive) return;
+      if (st.error) { setError('Не вдалося завантажити учнів: ' + st.error.message); setStudents([]); return; }
+      setStudents(st.data || []);
+      setCourseAccess(new Set((ca.data || []).map(r => r.student_id)));
+      const opened = new Set((la.data || []).map(r => `${r.student_id}:${r.lesson_id}`));
+      (lc.data || []).forEach(r => opened.add(`${r.student_id}:${r.lesson_id}`));
+      setLessonAccess(opened);
+    })().catch(err => { if (alive) { setError(String(err.message || err)); setStudents([]); } });
+    return () => { alive = false; };
+  }, [course.id]);
+
+  const fail = (e) => toast('Помилка: ' + e.message, 'error');
+  const nameOf = (s) => s.display_name || s.username || 'Учень';
+
+  async function openReadyLessons(studentId) {
+    const todo = readyIds.filter(id => !lessonAccess.has(`${studentId}:${id}`));
+    if (!todo.length) return 0;
+    const { error } = await window.SB.from('lesson_access').insert(todo.map(id => ({
+      student_id: studentId, course_id: course.id, lesson_id: id, granted_by: session.user.id,
+    })));
+    if (error) { fail(error); return -1; }
+    setLessonAccess(prev => { const n = new Set(prev); todo.forEach(id => n.add(`${studentId}:${id}`)); return n; });
+    return todo.length;
+  }
+
+  async function toggle(s) {
+    const has = courseAccess.has(s.id);
+    setBusy(s.id);
+    if (has) {
+      const { error } = await window.SB.from('course_access').delete().eq('student_id', s.id).eq('course_id', course.id);
+      setBusy(null);
+      if (error) { fail(error); return; }
+      setCourseAccess(prev => { const n = new Set(prev); n.delete(s.id); return n; });
+      toast(`${nameOf(s)}: курс закрито`);
+    } else {
+      const { error } = await window.SB.from('course_access').insert({ student_id: s.id, course_id: course.id, granted_by: session.user.id });
+      if (error) { setBusy(null); fail(error); return; }
+      setCourseAccess(prev => { const n = new Set(prev); n.add(s.id); return n; });
+      const added = withLessons ? await openReadyLessons(s.id) : 0;
+      setBusy(null);
+      toast(added > 0 ? `${nameOf(s)}: курс і ${added} ${pluralUk(added, 'урок', 'уроки', 'уроків')} відкрито` : `${nameOf(s)}: курс відкрито`, 'success');
+    }
+    onChanged && onChanged();
+  }
+
+  async function openLessonsFor(s) {
+    setBusy(s.id);
+    const added = await openReadyLessons(s.id);
+    setBusy(null);
+    if (added > 0) toast(`${nameOf(s)}: відкрито ${added} ${pluralUk(added, 'урок', 'уроки', 'уроків')}`, 'success');
+  }
+
+  const query = q.trim().toLowerCase();
+  const list = (students || []).filter(s => !query || nameOf(s).toLowerCase().includes(query) || (s.username || '').toLowerCase().includes(query));
+  const openedCount = (students || []).filter(s => courseAccess.has(s.id)).length;
+
+  return (
+    <Modal open onClose={busy ? undefined : onClose} width={640} title={<React.Fragment>Доступ учнів · {course.title}</React.Fragment>}
+      actions={<IwButton variant="primary" onClick={onClose} disabled={!!busy}>Готово</IwButton>}>
+      <p className="iw-modal-text">
+        Перемикач відкриває курс учню. {interactive
+          ? <React.Fragment>Учень бачить лише відкриті уроки — тому зручно відкрити готові уроки разом із курсом ({readyIds.length} з {totalLessons}).</React.Fragment>
+          : 'Окремі уроки відкриваються в картці учня (кнопка «Уроки»).'}
+      </p>
+      {interactive && readyIds.length > 0 && (
+        <label className="iw-access-opt">
+          <input type="checkbox" checked={withLessons} onChange={e => setWithLessons(e.target.checked)} />
+          <span>Разом із курсом відкривати готові уроки</span>
+        </label>
+      )}
+      <div className="iw-input-wrap iw-access-search"><Search size={17} aria-hidden="true" />
+        <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Ім'я або логін учня…" aria-label="Пошук учня" />
+      </div>
+      {error && <p className="iw-access-error">{error}</p>}
+      {students == null ? (
+        <div className="iw-access-list">{[0, 1, 2].map(i => <Skeleton key={i} h={52} r={12} />)}</div>
+      ) : list.length === 0 ? (
+        <p className="iw-catalog-note">{students.length ? 'Нікого не знайдено.' : 'Учнів ще немає — додай їх у розділі «Учні».'}</p>
+      ) : (
+        <ul className="iw-access-list">
+          {list.map(s => {
+            const has = courseAccess.has(s.id);
+            const openN = course.units.reduce((a, u) => a + u.lessons.filter(l => lessonAccess.has(`${s.id}:${l.id}`)).length, 0);
+            const lockedReady = readyIds.filter(id => !lessonAccess.has(`${s.id}:${id}`)).length;
+            return (
+              <li key={s.id} className={cx('iw-access-row', has && 'is-on')}>
+                <Avatar name={nameOf(s)} seed={s.id} size={36} />
+                <span className="iw-access-who">
+                  <span className="iw-access-name">{nameOf(s)}</span>
+                  <span className="iw-access-sub">{has ? `Уроків відкрито: ${openN} з ${totalLessons}` : 'Курс закрито'}</span>
+                </span>
+                {has && interactive && lockedReady > 0 && (
+                  <IwButton size="sm" variant="ghost" icon={Unlock} disabled={!!busy} onClick={() => openLessonsFor(s)}>Готові ({lockedReady})</IwButton>
+                )}
+                <IwButton size="sm" variant="ghost" title="Керувати окремими уроками в картці учня" disabled={!!busy}
+                  onClick={() => { onClose(); setRoute({ page: 'student', studentId: s.id, tab: 'access' }); }}>Уроки</IwButton>
+                <label className="iw-switch">
+                  <span className="sr-only">{has ? 'Курс відкрито' : 'Курс закрито'}</span>
+                  <span className="toggle-switch">
+                    <input type="checkbox" checked={has} disabled={busy === s.id} onChange={() => toggle(s)} aria-label={`Доступ ${nameOf(s)} до курсу ${course.title}`} />
+                    <span className="toggle-slider" />
+                  </span>
+                </label>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {students && students.length > 0 && <p className="iw-access-total">Курс відкрито {openedCount} з {students.length} {pluralUk(students.length, 'учня', 'учнів', 'учнів')}</p>}
+    </Modal>
   );
 }
 
@@ -9301,6 +9578,7 @@ function InteractiveCourseHost({ route, session, isTeacher, canSeeCourse, canSee
   const course = COURSES.find(c => c.id === route.courseId);
   const [state, setState] = useState({ status: 'loading', mod: null, error: null });
   const [attempt, setAttempt] = useState(0);
+  const [accessOpen, setAccessOpen] = useState(false);
   const allowed = isTeacher || canSeeCourse(route.courseId);
   useEffect(() => {
     if (!course || !course.module || !allowed) return;
@@ -9317,8 +9595,10 @@ function InteractiveCourseHost({ route, session, isTeacher, canSeeCourse, canSee
   if (state.status === 'loading') return <PageLoader label={`Відкриваю ${course.title}…`} />;
   if (state.status === 'error') return <div className="page-container"><EmptyState title="Не вдалося відкрити курс" text={state.error} action={<IwButton variant="primary" onClick={() => setAttempt(a => a + 1)}>Спробувати ще раз</IwButton>} /></div>;
   const Root = state.mod.Root;
+  const openCourseAccess = isTeacher ? () => setAccessOpen(true) : null;
   const initialPath = route.sub != null && route.sub !== '' ? route.sub : (route.page === 'lesson' && route.lessonId ? `lesson/${route.lessonId}` : '');
   return (
+    <React.Fragment>
     <Root
       course={course}
       initialPath={initialPath}
@@ -9327,8 +9607,10 @@ function InteractiveCourseHost({ route, session, isTeacher, canSeeCourse, canSee
       canSeeLesson={canSeeLesson}
       isLessonCompleted={isLessonCompleted}
       theme={theme}
-      inkwell={{ setRoute, goBack, goHome, toast }}
+      inkwell={{ setRoute, goBack, goHome, toast, openCourseAccess }}
     />
+    {accessOpen && <CourseAccessModal course={course} session={session} setRoute={setRoute} onClose={() => setAccessOpen(false)} />}
+    </React.Fragment>
   );
 }
 
@@ -9341,6 +9623,7 @@ function CoursePage({ courseId, goHome, goLesson, canSeeLesson, isLessonComplete
   const [filter, setFilter] = useState('all');
   const [celebrate, setCelebrate] = useState(null);
   const [showCert, setShowCert] = useState(false);
+  const [showAccess, setShowAccess] = useState(false);
 
   useEffect(() => {
     if (isTeacher || !session) return;
@@ -9401,7 +9684,7 @@ function CoursePage({ courseId, goHome, goLesson, canSeeLesson, isLessonComplete
 
   return (
     <main className="page iw-course">
-      <Crumbs items={[{ label: isTeacher ? 'Library' : 'Home', onClick: goHome }, { label: course.title, current: true }]} />
+      <Crumbs items={[{ label: isTeacher ? 'Courses' : 'Мої курси', onClick: () => setRoute({ page: 'courses' }) }, { label: course.title, current: true }]} />
 
       <header className="iw-chero">
         <div className="iw-chero-text">
@@ -9422,6 +9705,7 @@ function CoursePage({ courseId, goHome, goLesson, canSeeLesson, isLessonComplete
             {!isTeacher && !next && !courseDone && <span className="iw-chero-wait"><Clock size={16} aria-hidden="true" /> Нові уроки відкриє вчитель</span>}
             {courseDone && <IwButton variant="accent" size="lg" icon={Award} onClick={() => setShowCert(true)}>Мій сертифікат</IwButton>}
             {isTeacher && <IwButton variant="secondary" icon={Award} onClick={() => setShowCert(true)}>Зразок сертифіката</IwButton>}
+            {isTeacher && <IwButton variant="secondary" icon={Users} onClick={() => setShowAccess(true)}>Доступ учнів</IwButton>}
           </div>
         </div>
         <div className="iw-chero-side">
@@ -9554,6 +9838,7 @@ function CoursePage({ courseId, goHome, goLesson, canSeeLesson, isLessonComplete
       <CourseOverview course={course} prog={prog} isTeacher={isTeacher} canSeeVocabWord={canSeeVocabWord} setRoute={setRoute} />
 
       {showCert && <CertificateModal course={course} session={session} isTeacher={isTeacher} completedAt={lastAt} onClose={() => setShowCert(false)} />}
+      {showAccess && isTeacher && <CourseAccessModal course={course} session={session} setRoute={setRoute} onClose={() => setShowAccess(false)} />}
     </main>
   );
 }
@@ -12065,7 +12350,6 @@ function VocabLessonPage({ courseId, lessonId, goHome, setRoute, canSeeVocabWord
 
 function Footer({ setRoute, isTeacher }) {
   const go = (r) => { if (setRoute) setRoute(r); };
-  const firstCourseId = COURSES[0] ? COURSES[0].id : null;
   return (
     <footer className="footer">
       <div className="footer-inner">
@@ -12077,7 +12361,7 @@ function Footer({ setRoute, isTeacher }) {
           <div>
             <div className="footer-h">Library</div>
             <button type="button" onClick={() => go({ page: 'home' })}>{isTeacher ? 'Усі матеріали' : 'Головна'}</button>
-            {firstCourseId && <button type="button" onClick={() => go({ page: 'course', courseId: firstCourseId })}>{isTeacher ? 'Курси' : 'Мої курси'}</button>}
+            {COURSES.length > 0 && <button type="button" onClick={() => go({ page: 'courses' })}>{isTeacher ? 'Курси' : 'Мої курси'}</button>}
           </div>
           <div>
             <div className="footer-h">Banks</div>
