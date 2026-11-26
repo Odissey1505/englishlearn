@@ -139,6 +139,7 @@ function CourseLanding({ ctx }) {
           <div className="ti-hero-actions is-secondary">
             <TiButton icon="compass" onClick={() => navigate('explorer')}>Open Tense Explorer</TiButton>
             <TiButton icon="dumbbell" onClick={() => navigate('gym')}>Open Tense Gym</TiButton>
+            {isTeacher && ctx.inkwell && ctx.inkwell.openCourseAccess && <TiButton icon="users" onClick={ctx.inkwell.openCourseAccess}>Доступ учнів</TiButton>}
           </div>
         </div>
         <HeroTimeVisual onPick={(id) => navigate(`explorer/${id}`)} />
