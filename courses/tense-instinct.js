@@ -66,6 +66,7 @@
         'courses/tense-instinct/ti-scene.jsx',
         'courses/tense-instinct/ti-discovery.jsx',
         'courses/tense-instinct/ti-worlds.jsx',      // Lesson 02 · Three Time Worlds
+        'courses/tense-instinct/ti-perfect.jsx',     // Lesson 04 · The Perfect Connection (стилі: ti-perfect.css)
         'courses/tense-instinct/ti-app.jsx',
       ],
     },
@@ -116,10 +117,17 @@
             plannedSections: ['Cover', 'Story introduction', 'Tense comparison', 'Practice', 'Dialogue', 'Summary'],
           }),
           lesson({
-            id: 'ti-04', number: 4, title: 'Perfect: The Reference Point', titleUk: 'Perfect: точка відліку',
-            description: 'Reference points, previous events, experience, connection, and completion.',
-            tags: ['perfect', 'reference-point'],
-            plannedSections: ['Cover', 'Warm-up', 'Visual explanation', 'Interactive timeline', 'Practice', 'Speaking', 'Summary'],
+            id: 'ti-04', number: 4, title: 'The Perfect Connection', titleUk: 'Perfect: зв’язок із точкою відліку',
+            subtitle: 'Looking back from a reference point',
+            description: 'Discover how earlier situations connect to the past, the present, and the future. Restore the three Perfect Connections and unlock the next level of your tense instinct.',
+            tags: ['perfect', 'reference-point', 'present-perfect', 'past-perfect', 'future-perfect'],
+            level: 'A2–B1',
+            status: 'ready',
+            contentFile: 'courses/tense-instinct/lessons/ti-04.js',
+            estimatedDuration: 45,
+            cover: 'courses/tense-instinct/assets/l04/lesson-04-cover.webp',
+            updated: 'Nov 2026',
+            plannedSections: ['Mission Briefing', 'The Perfect Mystery', 'Reference Point Lab', 'The Present Connection', 'The Past Connection', 'The Future Connection', 'Three Connections Lab', 'Timeline Repair', 'My Perfect Timeline', 'Instinct Challenge', 'Mission Complete'],
           }),
           lesson({
             id: 'ti-05', number: 5, title: 'Perfect Continuous: The Duration Perspective', titleUk: 'Perfect Continuous: погляд на тривалість',
