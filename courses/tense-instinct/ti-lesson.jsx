@@ -434,7 +434,7 @@ function StudentPicker() {
 // Структуровані нотатки вчителя: screen.teacher = { script, prompts, expected, followUps, notes }
 // (старе поле screen.teacherNotes теж підтримується)
 const TI_TEACHER_GROUPS = [
-  ['script', 'Сценарій'], ['prompts', 'Питання для обговорення'], ['expected', 'Очікувані відповіді / ключ'],
+  ['script', 'Сценарій'], ['prompts', 'Питання для обговорення'], ['ccq', 'CCQ — перевірка розуміння'], ['expected', 'Очікувані відповіді / ключ'],
   ['followUps', 'Додаткові питання'], ['notes', 'Нотатки'],
 ];
 function teacherGroups(screen) {
