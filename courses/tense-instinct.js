@@ -66,7 +66,9 @@
         'courses/tense-instinct/ti-scene.jsx',
         'courses/tense-instinct/ti-discovery.jsx',
         'courses/tense-instinct/ti-worlds.jsx',      // Lesson 02 · Three Time Worlds
+        'courses/tense-instinct/ti-lenses.jsx',      // Lesson 03 · The Two Lenses (після ti-worlds — використовує Tw*)
         'courses/tense-instinct/ti-perfect.jsx',     // Lesson 04 · The Perfect Connection (стилі: ti-perfect.css)
+        'courses/tense-instinct/ti-duration.jsx',    // Lesson 05 · The Duration Effect (після ti-perfect — використовує Pf*; стилі: ti-duration.css)
         'courses/tense-instinct/ti-app.jsx',
       ],
     },
@@ -111,10 +113,16 @@
         theme: 'violet',
         lessons: [
           lesson({
-            id: 'ti-03', number: 3, title: 'Simple vs Continuous', titleUk: 'Simple проти Continuous',
-            description: 'Facts, habits, situations, and processes.',
-            tags: ['simple', 'continuous', 'aspect'],
-            plannedSections: ['Cover', 'Story introduction', 'Tense comparison', 'Practice', 'Dialogue', 'Summary'],
+            id: 'ti-03', number: 3, title: 'The Two Lenses: Simple vs Continuous', titleUk: 'Дві лінзи: Simple проти Continuous',
+            subtitle: 'Choose a time world. Then choose how you see the action.',
+            description: 'Time is only half the story. Help Alex repair the Simple and Continuous lenses of the Chrono Compass and see every action as a whole or in progress.',
+            tags: ['simple', 'continuous', 'aspect', 'lenses'],
+            level: 'A2–B1',
+            status: 'ready',
+            contentFile: 'courses/tense-instinct/lessons/ti-03.js',
+            estimatedDuration: 39,
+            updated: 'Nov 2026',
+            plannedSections: ['Mission Briefing', 'Activate the Two Lenses', 'Present World', 'Past World', 'Future World', 'The Six Perspectives Lab', 'Context Detective', 'Repair the Timeline', 'My Life Through Two Lenses', 'Instinct Challenge', 'Mission Complete'],
           }),
           lesson({
             id: 'ti-04', number: 4, title: 'The Perfect Connection', titleUk: 'Perfect: зв’язок із точкою відліку',
@@ -130,10 +138,17 @@
             plannedSections: ['Mission Briefing', 'The Perfect Mystery', 'Reference Point Lab', 'The Present Connection', 'The Past Connection', 'The Future Connection', 'Three Connections Lab', 'Timeline Repair', 'My Perfect Timeline', 'Instinct Challenge', 'Mission Complete'],
           }),
           lesson({
-            id: 'ti-05', number: 5, title: 'Perfect Continuous: The Duration Perspective', titleUk: 'Perfect Continuous: погляд на тривалість',
-            description: 'Duration, ongoing processes, and reference points.',
-            tags: ['perfect-continuous', 'duration'],
-            plannedSections: ['Cover', 'Story introduction', 'Interactive timeline', 'Tense comparison', 'Practice', 'Summary'],
+            id: 'ti-05', number: 5, title: 'The Duration Effect', titleUk: 'Perfect Continuous: історія, що стоїть за результатом',
+            subtitle: 'The Story Behind the Result',
+            description: 'Results tell a story. Help Alex restore the Duration Module and discover how Perfect Continuous shows the process — and its duration — leading up to a reference point.',
+            tags: ['perfect-continuous', 'duration', 'for-since', 'present-perfect-continuous', 'past-perfect-continuous', 'future-perfect-continuous'],
+            level: 'A2–B1',
+            status: 'ready',
+            contentFile: 'courses/tense-instinct/lessons/ti-05.js',
+            estimatedDuration: 45,
+            cover: 'courses/tense-instinct/assets/l01/lab-present-perfectContinuous.webp',
+            updated: 'Dec 2026',
+            plannedSections: ['The Strange Result', 'The Missing Lens', 'Duration Engine', 'Present Experiment', 'Past Experiment', 'Future Experiment', 'For or Since?', 'Result vs Process', 'Timeline Repair', 'The Final Experiment', 'The Complete Tense Matrix', 'What Can You See Now?', 'Lesson Complete', 'Practice Bank (optional)'],
           }),
         ],
       },
