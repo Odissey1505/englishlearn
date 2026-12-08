@@ -66,7 +66,6 @@
         'courses/tense-instinct/ti-scene.jsx',
         'courses/tense-instinct/ti-discovery.jsx',
         'courses/tense-instinct/ti-worlds.jsx',      // Lesson 02 · Three Time Worlds
-        'courses/tense-instinct/ti-lenses.jsx',      // Lesson 03 · The Two Lenses (після ti-worlds — використовує Tw*)
         'courses/tense-instinct/ti-perfect.jsx',     // Lesson 04 · The Perfect Connection (стилі: ti-perfect.css)
         'courses/tense-instinct/ti-app.jsx',
       ],
@@ -112,16 +111,10 @@
         theme: 'violet',
         lessons: [
           lesson({
-            id: 'ti-03', number: 3, title: 'The Two Lenses: Simple vs Continuous', titleUk: 'Дві лінзи: Simple проти Continuous',
-            subtitle: 'Choose a time world. Then choose how you see the action.',
-            description: 'Time is only half the story. Help Alex repair the Simple and Continuous lenses of the Chrono Compass and see every action as a whole or in progress.',
-            tags: ['simple', 'continuous', 'aspect', 'lenses'],
-            level: 'A2–B1',
-            status: 'ready',
-            contentFile: 'courses/tense-instinct/lessons/ti-03.js',
-            estimatedDuration: 39,
-            updated: 'Nov 2026',
-            plannedSections: ['Mission Briefing', 'Activate the Two Lenses', 'Present World', 'Past World', 'Future World', 'The Six Perspectives Lab', 'Context Detective', 'Repair the Timeline', 'My Life Through Two Lenses', 'Instinct Challenge', 'Mission Complete'],
+            id: 'ti-03', number: 3, title: 'Simple vs Continuous', titleUk: 'Simple проти Continuous',
+            description: 'Facts, habits, situations, and processes.',
+            tags: ['simple', 'continuous', 'aspect'],
+            plannedSections: ['Cover', 'Story introduction', 'Tense comparison', 'Practice', 'Dialogue', 'Summary'],
           }),
           lesson({
             id: 'ti-04', number: 4, title: 'The Perfect Connection', titleUk: 'Perfect: зв’язок із точкою відліку',
