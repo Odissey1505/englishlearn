@@ -598,11 +598,60 @@
   .pf-eq-link { display: none; }
 }
 
+/* ── Фото сцен: «сцена» 16:9 + шар анімацій (PF_FX у ti-perfect.jsx) ──
+ * .pf-stage обрізається як object-fit: cover, але з фокусом --fy, і SVG-шар
+ * лежить на тій самій сцені — анімації завжди збігаються з деталями фото. */
+.pf-stage-box { position: absolute; inset: 0; overflow: hidden; container-type: size; }
+.pf-stage { position: absolute; width: max(100cqw, 177.78cqh); height: max(56.25cqw, 100cqh); left: calc((100cqw - max(100cqw, 177.78cqh)) * 0.5); top: calc((100cqh - max(56.25cqw, 100cqh)) * var(--fy, 0.5)); }
+.pf-stage > img, .pf-stage > .pf-photofx { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.pf-stage > img { object-fit: fill; animation: pfFade .6s ease; }
+.pf-photofx { pointer-events: none; overflow: visible; padding: 0 !important; margin: 0 !important; border: 0 !important; max-width: none !important; }
+.pf-photofx .is-gold { --c: #FFD36B; } .pf-photofx .is-cyan { --c: #5CE1FF; } .pf-photofx .is-violet { --c: #B794FF; }
+.pf-photofx .is-amber { --c: #FFB054; } .pf-photofx .is-red { --c: #FF4D5E; } .pf-photofx .is-white { --c: #F4F8FF; }
+/* імпульс уздовж дуги: раніша подія → точка відліку */
+.pf-fx-flow path { fill: none; stroke-linecap: round; stroke-dasharray: 70 1400; stroke-dashoffset: 70; animation: pfFxRun var(--t, 3.6s) cubic-bezier(.5, 0, .45, 1) var(--d, 0s) infinite; }
+.pf-fx-flow-glow { stroke: var(--c); stroke-width: 18; opacity: 0.4; }
+.pf-fx-flow-core { stroke: #FFF8DF; stroke-width: 6; filter: drop-shadow(0 0 8px var(--c)); }
+@keyframes pfFxRun { 0% { stroke-dashoffset: 70; opacity: 1; } 52% { stroke-dashoffset: -1000; opacity: 1; } 53%, 100% { stroke-dashoffset: -1000; opacity: 0; } }
+/* спалах точки (точка відліку / раніша подія) */
+.pf-fx-ping { fill: none; stroke: var(--c); stroke-width: 5; opacity: 0; transform-box: fill-box; transform-origin: center; animation: pfFxPing var(--t, 3.6s) ease-out var(--d, 0s) infinite; }
+@keyframes pfFxPing { 0% { transform: scale(0.35); opacity: 0; } 5% { opacity: 1; } 38% { transform: scale(1.9); opacity: 0; } 100% { transform: scale(1.9); opacity: 0; } }
+.pf-fx-glow { opacity: 0; mix-blend-mode: screen; animation: pfFxGlow var(--t, 3.6s) ease-in-out var(--d, 0s) infinite; }
+@keyframes pfFxGlow { 0%, 100% { opacity: 0; } 16% { opacity: 1; } 48% { opacity: 0; } }
+.pf-fx-frame { fill: none; stroke: var(--c); stroke-width: 6; opacity: 0; filter: drop-shadow(0 0 14px var(--c)); animation: pfFxGlow var(--t, 3.6s) ease-in-out var(--d, 0s) infinite; }
+.pf-fx-frame.is-breathe { animation: pfFxBreathe 2.6s ease-in-out infinite; }
+@keyframes pfFxBreathe { 0%, 100% { opacity: 0.1; } 50% { opacity: 0.85; } }
+.pf-fx-blink { fill: var(--c); filter: drop-shadow(0 0 10px var(--c)); opacity: 0; animation: pfFxBlink 1.1s steps(1) infinite; }
+@keyframes pfFxBlink { 0% { opacity: 1; } 50% { opacity: 0.1; } }
+.pf-fx-spark { fill: #FFF3C4; filter: drop-shadow(0 0 8px #FFD36B); opacity: 0; transform-box: fill-box; transform-origin: center; animation: pfFxSpark 1.4s ease-out var(--d, 0s) infinite; }
+@keyframes pfFxSpark { 0%, 100% { opacity: 0; transform: scale(0.4); } 10% { opacity: 1; transform: scale(1.5); } 28% { opacity: 0; transform: scale(0.6); } }
+.pf-fx-ghost { fill: none; stroke: #FFD36B; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 26 18 8 44; opacity: 0; animation: pfFxGhost var(--t, 2.8s) linear var(--d, 0s) infinite; }
+@keyframes pfFxGhost { 0%, 100% { opacity: 0; } 8% { opacity: 0.8; } 12% { opacity: 0.1; } 17% { opacity: 0.6; } 24% { opacity: 0; } }
+.pf-fx-draw { fill: none; stroke: #FFE28A; stroke-width: 7; stroke-linecap: round; stroke-dasharray: 1000 1000; stroke-dashoffset: 1000; filter: drop-shadow(0 0 10px #FFD36B); animation: pfFxDraw var(--t, 5s) ease-in-out var(--d, 0s) infinite; }
+@keyframes pfFxDraw { 0% { stroke-dashoffset: 1000; opacity: 1; } 38% { stroke-dashoffset: 0; opacity: 1; } 78% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+.pf-fx-rim { fill: none; stroke: #FFE0A0; stroke-width: 8; stroke-linecap: round; stroke-dasharray: 160 1640; opacity: 0.7; filter: drop-shadow(0 0 12px #FFB054); transform-box: fill-box; transform-origin: center; animation: pfSpin 6s linear infinite; }
+.pf-fx-wave { fill: none; stroke: #9BEFFF; stroke-width: 12; stroke-linecap: round; opacity: 0; filter: drop-shadow(0 0 10px #5CE1FF); animation: pfFxGlow var(--t, 1.8s) ease-out var(--d, 0s) infinite; }
+.pf-fx-sweep { animation: pfFxSweep var(--t, 1.8s) ease-in-out infinite; }
+@keyframes pfFxSweep { from { transform: translateX(0); } to { transform: translateX(var(--run)); } }
+/* підписи-чипи на фото: тільки там, де їх не закриває заголовок сцени */
+.pf-fx-label rect { fill: rgba(6, 10, 24, 0.78); stroke: var(--c); stroke-width: 2.5; }
+.pf-fx-label text { fill: #FFFFFF; font: 800 26px/1 'DM Sans', system-ui, sans-serif; letter-spacing: 0.14em; }
+@container (max-width: 560px) { .pf-stage-box.is-compact .pf-fx-label { display: none; } }
+@container (max-width: 260px) { .pf-fx-label { display: none; } }
+/* банер сцени з фото — вищий, щоб кадр було видно */
+.pf-head.has-banner.has-photo { min-height: clamp(170px, 17vw, 290px); }
+.pf-head.has-banner.has-photo::after { background: linear-gradient(90deg, rgba(5, 8, 20, 0.9) 0%, rgba(5, 8, 20, 0.66) 38%, rgba(5, 8, 20, 0.12) 72%, rgba(5, 8, 20, 0.04) 100%); }
+/* картки сцени 02 */
+.pf-card-art { position: relative; border-radius: 12px; overflow: hidden; }
+.pf-card-art.is-photo { aspect-ratio: 16 / 9; background: #070A16; }
+
 /* ── Менше руху: системне налаштування або перемикач «Motion off» ── */
 .ti-l04.pf-still *, .ti-l04.pf-still *::before, .ti-l04.pf-still *::after { animation: none !important; transition: none !important; }
 .ti-l04.pf-still .pf-eq.is-linked .pf-eq-link path { stroke-dashoffset: 0; opacity: 1; }
+.ti-l04.pf-still .pf-fx-a { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .ti-l04 *, .ti-l04 *::before, .ti-l04 *::after { animation: none !important; transition: none !important; }
   .ti-l04 .pf-eq.is-linked .pf-eq-link path { stroke-dashoffset: 0; opacity: 1; }
+  .ti-l04 .pf-fx-a { display: none; }
   .pf-restored, .pf-restored-card { animation: none !important; }
 }

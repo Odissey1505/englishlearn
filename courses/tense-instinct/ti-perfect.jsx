@@ -779,18 +779,191 @@ function PfArt({ art = 'portals', tint = 'gold', restored = 0 }) {
   );
 }
 
-function PfBackdrop({ bd, className, children, restored, big }) {
+/* ═══ Фото сцен + шар анімацій (FX) ══════════════════════════════
+ * Фото й SVG-шар лежать на одній «сцені» 16:9 (.pf-stage), яка обрізається
+ * як object-fit: cover з власною точкою фокусу (--fy). Тому координати FX
+ * (0…1600 × 0…900, як у кадрі) завжди точно лягають на деталі фото.
+ * Анімації показують ідею Perfect: імпульс біжить від ранішої події до
+ * точки відліку, і точка відліку спалахує. Motion off / reduced motion —
+ * лишаються тільки фото й підписи. */
+const pfFxS = (delay, extra) => ({ '--d': `${delay || 0}s`, ...(extra || {}) });
+function PfFxFlow({ d, delay = 0, c = 'gold' }) {
+  return (
+    <g className={cx('pf-fx-a pf-fx-flow', `is-${c}`)} style={pfFxS(delay)}>
+      <path d={d} pathLength="1000" className="pf-fx-flow-glow" />
+      <path d={d} pathLength="1000" className="pf-fx-flow-core" />
+    </g>
+  );
+}
+const PfFxPing = ({ x, y, r = 30, delay = 0, c = 'gold' }) => <circle cx={x} cy={y} r={r} className={cx('pf-fx-a pf-fx-ping', `is-${c}`)} style={pfFxS(delay)} />;
+const PfFxGlow = ({ u, x, y, r = 90, delay = 0, c = 'gold' }) => <circle cx={x} cy={y} r={r} fill={`url(#${u}-${c})`} className="pf-fx-a pf-fx-glow" style={pfFxS(delay)} />;
+const PfFxFrame = ({ x, y, w, h, rx = 18, delay = 0, c = 'gold', breathe }) => <rect x={x} y={y} width={w} height={h} rx={rx} className={cx('pf-fx-a pf-fx-frame', `is-${c}`, breathe && 'is-breathe')} style={pfFxS(delay)} />;
+const PfFxBlink = ({ x, y, r = 10, c = 'red' }) => <circle cx={x} cy={y} r={r} className={cx('pf-fx-a pf-fx-blink', `is-${c}`)} />;
+const PfFxSpark = ({ x, y, delay = 0 }) => <circle cx={x} cy={y} r="7" className="pf-fx-a pf-fx-spark" style={pfFxS(delay)} />;
+const PfFxGhost = ({ d, delay = 0 }) => <path d={d} className="pf-fx-a pf-fx-ghost" style={pfFxS(delay)} />;
+const PfFxDraw = ({ d, delay = 0 }) => <path d={d} pathLength="1000" className="pf-fx-a pf-fx-draw" style={pfFxS(delay)} />;
+function PfFxLabel({ x, y, text, c = 'gold', k = 1 }) {
+  const w = text.length * 19 + 40;
+  return (
+    <g className={cx('pf-fx-label', `is-${c}`)} transform={`translate(${x} ${y}) scale(${k})`}>
+      <rect x={-w / 2} y="-24" width={w} height="48" rx="24" />
+      <text x="0" y="9" textAnchor="middle">{text}</text>
+    </g>
+  );
+}
+// Хвилі сигналу (робот працює): дуги з центром (cx, cy)
+function PfFxWaves({ cx: x, cy: y, radii = [70, 120, 170], from = -50, to = 50 }) {
+  const pt = (r, a) => [x + r * Math.cos(a * Math.PI / 180), y + r * Math.sin(a * Math.PI / 180)];
+  return <>{radii.map((r, i) => { const [x1, y1] = pt(r, from); const [x2, y2] = pt(r, to); return <path key={r} d={`M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`} className="pf-fx-a pf-fx-wave" style={pfFxS(i * 0.3)} />; })}</>;
+}
+// Відблиск, що пробігає смугою прогресу (x, y, w, h — заповнена частина)
+function PfFxSweep({ u, x, y, w, h }) {
+  return (
+    <g clipPath={`url(#${u}-clip)`}>
+      <clipPath id={`${u}-clip`}><rect x={x} y={y} width={w} height={h} rx={h / 2} /></clipPath>
+      <rect x={x - 160} y={y} width="160" height={h} fill={`url(#${u}-sweep)`} className="pf-fx-a pf-fx-sweep" style={{ '--run': `${w + 160}px` }} />
+    </g>
+  );
+}
+/* Кожен кадр: t — тривалість циклу (с), fy — фокус по вертикалі в банері,
+ * fyBig — у великому фоні, draw(u) — SVG-елементи у координатах 1600×900. */
+const PF_FX = {
+  // 01 · Mission Briefing — зв’язки розірвані: дуги мерехтять, іскри в розривах, компас у тривозі
+  'lesson-04-mission': { t: 2.8, fy: 0.3, fyBig: 0.42, draw: u => <>
+    <PfFxGhost d="M 330 292 Q 800 26 1275 295" /><PfFxGhost d="M 385 430 Q 565 285 735 420" delay={0.7} /><PfFxGhost d="M 860 430 Q 1035 285 1215 415" delay={1.3} />
+    {[[505, 212, 0], [1108, 212, 0.5], [430, 400, 1.1], [738, 420, 1.6], [858, 430, 0.3], [1205, 405, 2.0]].map(([x, y, dl], i) => <PfFxSpark key={i} x={x} y={y} delay={dl} />)}
+    <PfFxGlow u={u} x={800} y={700} r={160} c="red" /><PfFxPing x={800} y={700} r={110} c="red" delay={0.2} />
+  </> },
+  // 02 · The Perfect Mystery — ключ загублено раніше → двері зачинені зараз
+  'lesson-04-mystery': { t: 3.6, fy: 0.6, draw: u => <>
+    <PfFxGlow u={u} x={470} y={690} r={110} />
+    <PfFxFlow d="M 500 672 Q 760 520 1066 384" delay={0.4} />
+    <PfFxBlink x={1085} y={368} r={10} /><PfFxPing x={1085} y={368} r={34} c="red" delay={2.1} />
+    <PfFxFrame x={545} y={178} w={512} h={402} rx={30} c="cyan" breathe />
+    <PfFxLabel x={1205} y={372} text="NOW" c="cyan" />
+  </> },
+  // 03 · Reference Point Lab — раніше → NOW (Present Perfect); раніше → точка в майбутньому (Future Perfect)
+  'lesson-04-reference-lab': { t: 4, fy: 0.36, draw: u => <>
+    <PfFxPing x={395} y={398} r={22} c="violet" /><PfFxFlow d="M 395 398 Q 598 195 802 398" delay={0.15} />
+    <PfFxGlow u={u} x={802} y={398} r={120} c="cyan" delay={1.9} /><PfFxPing x={802} y={398} r={34} c="cyan" delay={1.9} />
+    <PfFxPing x={952} y={398} r={22} c="amber" delay={1.1} /><PfFxFlow d="M 952 398 Q 1068 232 1185 398" delay={1.25} />
+    <PfFxPing x={1185} y={398} r={34} delay={2.6} />
+  </> },
+  // 04 · Present Connection — завдання раніше → робот працює ЗАРАЗ
+  'lesson-04-present': { t: 3.6, fy: 0.32, draw: u => <>
+    <PfFxPing x={372} y={238} r={24} /><PfFxFlow d="M 372 238 C 450 190 610 200 683 362" delay={0.2} />
+    <PfFxGlow u={u} x={760} y={420} r={60} c="cyan" delay={1.9} /><PfFxGlow u={u} x={855} y={420} r={60} c="cyan" delay={1.9} />
+    <PfFxPing x={806} y={240} r={26} c="cyan" delay={2.0} />
+    <PfFxLabel x={1100} y={300} text="NOW" c="cyan" />
+  </> },
+  // 05 · Past Connection — раніша подія → момент у минулому
+  'lesson-04-past': { t: 4, fy: 0.38, draw: u => <>
+    <PfFxGlow u={u} x={398} y={326} r={70} c="violet" /><PfFxPing x={398} y={326} r={26} c="violet" />
+    <PfFxFlow d="M 402 362 C 430 470 620 520 762 466" delay={0.35} />
+    <PfFxPing x={762} y={466} r={30} delay={2.3} /><PfFxGlow u={u} x={762} y={466} r={80} delay={2.3} />
+    <PfFxGlow u={u} x={803} y={252} r={60} c="violet" delay={2.6} />
+  </> },
+  // 06 · Future Connection — завершення → дедлайн 8 p.m.
+  'lesson-04-future': { t: 4, fy: 0.2, draw: u => <>
+    <circle cx="800" cy="380" r="286" className="pf-fx-a pf-fx-rim" />
+    <PfFxPing x={800} y={378} r={22} /><PfFxFlow d="M 812 370 Q 990 290 1110 128" delay={0.2} c="amber" />
+    <PfFxGlow u={u} x={1193} y={138} r={95} c="amber" delay={2.0} /><PfFxPing x={1193} y={138} r={56} c="amber" delay={2.0} />
+    <PfFxLabel x={1300} y={238} text="BY 8 P.M." c="amber" />
+  </> },
+  // 07 · Three Connections Lab — PAST · NOW · FUTURE по черзі
+  'lesson-04-three-connections': { t: 4.5, fy: 0.16, draw: u => <>
+    <PfFxGlow u={u} x={443} y={380} r={140} c="violet" /><PfFxGlow u={u} x={800} y={290} r={150} c="cyan" delay={1.4} /><PfFxGlow u={u} x={1153} y={380} r={140} c="amber" delay={2.8} />
+    <PfFxFlow d="M 500 350 Q 590 215 742 213" delay={0.4} /><PfFxFlow d="M 857 213 Q 1010 215 1095 348" delay={1.8} /><PfFxFlow d="M 438 203 Q 790 57 1137 203" delay={3.0} />
+  </> },
+  // 08 · Timeline Repair — розірвані дуги «домальовуються» до точок відліку
+  'lesson-04-repair': { t: 5, fy: 0.34, draw: u => <>
+    <PfFxDraw d="M 408 386 Q 604 204 800 386" /><PfFxPing x={800} y={386} r={34} c="cyan" delay={1.9} />
+    <PfFxDraw d="M 948 386 Q 1059 210 1170 386" delay={1.2} /><PfFxPing x={1170} y={386} r={30} c="amber" delay={3.1} />
+  </> },
+  // 09 · My Perfect Timeline — спогади до NOW, цілі до точки в майбутньому
+  'lesson-04-personal-timeline': { t: 4.8, fy: 0.36, draw: u => <>
+    {[[167, 145, 221, 142, 0.1], [444, 88, 220, 136, 0.5], [334, 503, 220, 142, 0.9], [938, 111, 224, 140, 1.6], [1040, 503, 225, 142, 2.0], [1220, 161, 224, 141, 2.4]].map(([x, y, w, h, dl], i) => <PfFxFrame key={i} x={x} y={y} w={w} h={h} delay={dl} c={i < 3 ? 'violet' : 'amber'} />)}
+    <PfFxFlow d="M 413 400 Q 606 200 799 400" delay={0.2} /><PfFxPing x={799} y={400} r={34} c="cyan" delay={2.0} />
+    <PfFxFlow d="M 955 400 Q 1068 236 1182 400" delay={1.6} /><PfFxPing x={1182} y={400} r={30} c="amber" delay={3.1} />
+  </> },
+  // 10 · Instinct Challenge — усі три зв’язки працюють
+  'lesson-04-challenge': { t: 3.4, fy: 0.27, draw: u => <>
+    <PfFxGlow u={u} x={320} y={420} r={150} c="violet" /><PfFxGlow u={u} x={800} y={410} r={150} c="cyan" delay={1.1} /><PfFxGlow u={u} x={1275} y={410} r={150} c="amber" delay={2.2} />
+    <PfFxFlow d="M 365 425 Q 560 268 755 420" /><PfFxFlow d="M 842 420 Q 1035 268 1230 425" delay={1.1} /><PfFxFlow d="M 340 287 Q 800 7 1255 287" delay={2.0} />
+    <PfFxPing x={800} y={695} r={105} delay={2.6} />
+  </> },
+  // 02 · картки (Sentence A / B)
+  'lesson-04-card-key-yesterday': { t: 3.6, draw: u => <>
+    <PfFxFrame x={115} y={108} w={350} h={360} rx={40} c="violet" />
+    <PfFxFlow d="M 560 330 Q 790 98 970 318" delay={0.5} /><PfFxFlow d="M 560 390 Q 730 240 895 385" delay={0.8} />
+    <PfFxGlow u={u} x={1015} y={480} r={130} delay={2.1} />
+    <PfFxLabel x={290} y={560} text="YESTERDAY" c="violet" k={2.1} />
+  </> },
+  'lesson-04-card-door-now': { t: 3.2, draw: u => <>
+    <PfFxFrame x={505} y={78} w={598} h={722} rx={70} c="cyan" breathe />
+    <PfFxGlow u={u} x={287} y={129} r={75} />
+    <PfFxBlink x={1174} y={428} r={13} /><PfFxPing x={1174} y={428} r={36} c="red" delay={0.3} />
+    <PfFxLabel x={1175} y={610} text="NOW" c="cyan" k={2.1} />
+  </> },
+  'lesson-04-card-robot-yesterday': { t: 3.6, draw: u => <>
+    <PfFxFrame x={95} y={118} w={350} h={360} rx={30} c="violet" />
+    <PfFxFlow d="M 1150 410 L 1455 206" delay={0.6} c="white" /><PfFxGlow u={u} x={1440} y={215} r={90} c="white" delay={1.6} />
+    <PfFxLabel x={270} y={560} text="YESTERDAY" c="violet" k={2.1} />
+  </> },
+  'lesson-04-card-robot-now': { t: 1.8, draw: u => <>
+    <PfFxWaves cx={1020} cy={190} radii={[90, 140, 190]} from={-48} to={48} />
+    <PfFxGlow u={u} x={731} y={384} r={60} c="cyan" /><PfFxGlow u={u} x={869} y={384} r={60} c="cyan" />
+    <PfFxPing x={808} y={100} r={30} c="cyan" delay={0.4} />
+    <PfFxSweep u={u} x={185} y={728} w={873} h={44} />
+    <PfFxLabel x={420} y={190} text="NOW" c="cyan" k={2.1} />
+  </> },
+};
+const pfImgName = src => (src || '').split('/').pop().replace(/\.(webp|png|jpe?g)$/i, '');
+
+function PfStage({ src, alt, fy = 0.5, onError, compact }) {
+  const u = useTwUid('pfx');
+  const spec = PF_FX[pfImgName(src)];
+  const C = { gold: '#FFD36B', cyan: '#5CE1FF', violet: '#B794FF', amber: '#FFB054', red: '#FF4D5E', white: '#F4F8FF' };
+  return (
+    <div className={cx('pf-stage-box', compact && 'is-compact')}>
+      <div className="pf-stage" style={{ '--fy': fy }}>
+        <img src={src} alt={alt || ''} decoding="async" onError={onError} />
+        {spec && (
+          <svg className="pf-photofx" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true" style={{ '--t': `${spec.t}s` }}>
+            <defs>
+              {Object.entries(C).map(([k, v]) => (
+                <radialGradient key={k} id={`${u}-${k}`}><stop offset="0" stopColor={v} stopOpacity="0.75" /><stop offset="0.45" stopColor={v} stopOpacity="0.28" /><stop offset="1" stopColor={v} stopOpacity="0" /></radialGradient>
+              ))}
+              <linearGradient id={`${u}-sweep`} x1="0" x2="1"><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset="0.5" stopColor="#fff" stopOpacity="0.75" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient>
+            </defs>
+            {spec.draw(u)}
+          </svg>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function PfBackdrop({ bd, className, children, restored, big, banner }) {
   const b = bd || {};
   const [failed, setFailed] = useState(null);
   const usePhoto = !!b.image && failed !== b.image;
+  const spec = PF_FX[pfImgName(b.image)] || {};
+  const fy = banner ? (spec.fy != null ? spec.fy : 0.5) : big ? (spec.fyBig != null ? spec.fyBig : 0.5) : 0.5;
   return (
     <figure className={cx('pf-bd', big && 'is-big', `pf-tint-${b.tint || 'gold'}`, usePhoto && 'is-photo', className)}>
       {usePhoto
-        ? <img src={b.image} alt={b.alt || ''} decoding="async" onError={() => setFailed(b.image)} />
+        ? <PfStage src={b.image} alt={b.alt} fy={fy} compact={banner} onError={() => setFailed(b.image)} />
         : <div className="pf-bd-art" role="img" aria-label={b.alt || ''}><PfArt art={b.art} tint={b.tint} restored={restored || 0} /></div>}
       {children}
     </figure>
   );
+}
+// Картинка картки в The Perfect Mystery: фото з анімацією або SVG-ілюстрація
+function PfCardArt({ cd }) {
+  const [failed, setFailed] = useState(false);
+  if (cd.image && !failed) return <div className="pf-card-art is-photo"><PfStage src={cd.image} alt={cd.alt || cd.caption} onError={() => setFailed(true)} /></div>;
+  return <div className="pf-card-art"><PfMiniArt kind={cd.art} /></div>;
 }
 
 // Міні-ілюстрації до карток The Perfect Mystery (SVG, без тексту)
@@ -883,8 +1056,8 @@ function PfFrame({ screen, ctx, light, steps, children, className, head = true, 
         </span>
       </div>
       {head && (
-        <header className={cx('pf-head', banner && c.backdrop && 'has-banner')}>
-          {banner && c.backdrop && <PfBackdrop bd={c.backdrop} className="pf-head-bd" restored={nRestored} />}
+        <header className={cx('pf-head', banner && c.backdrop && 'has-banner', banner && c.backdrop && c.backdrop.image && 'has-photo')}>
+          {banner && c.backdrop && <PfBackdrop bd={c.backdrop} banner className="pf-head-bd" restored={nRestored} />}
           <div className="pf-head-text">
             <div className="ti-eyebrow">{c.kicker}</div>
             <h2 className="ti-screen-title pf-title">{screen.title}</h2>
@@ -990,7 +1163,7 @@ function ScreenPfBriefing({ screen, ctx }) {
         ? <PfVideo video={c.video} onSkip={() => setVideo(false)} onFail={() => { setVideoFailed(true); setVideo(false); }} />
         : (
           <PfBackdrop bd={c.backdrop} big className="pf-brief-bd" restored={0}>
-            {c.backdrop && c.backdrop.image && <svg className="pf-break-overlay" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            {c.backdrop && c.backdrop.image && !PF_FX[pfImgName(c.backdrop.image)] && <svg className="pf-break-overlay" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
               <path d="M 400 330 Q 560 230 660 300" className="pf-art-link is-broken" /><path d="M 720 290 Q 760 270 790 300" className="pf-art-link is-broken" />
               <path d="M 830 300 Q 960 220 1080 300" className="pf-art-link is-broken" /><path d="M 1120 310 Q 1180 280 1240 330" className="pf-art-link is-broken" />
               {[[690, 300], [700, 288], [1100, 300], [1092, 316]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="4" className="pf-art-spark" style={{ '--i': i }} />)}
@@ -1070,7 +1243,7 @@ function PfCompareCards({ cards, reveal, glow, showUk, tl, anim }) {
             <span className="pf-card-l">{cd.label}</span>
             {reveal ? <span className={cx('pf-tense-tag', cd.id === 'b' ? 'is-perfect' : 'is-simple')}>{cd.tense}</span> : <span className="pf-tense-tag is-hidden">? tense</span>}
           </div>
-          <div className="pf-card-art"><PfMiniArt kind={cd.art} /></div>
+          <PfCardArt cd={cd} />
           <p className="pf-card-s">“<PfSent text={cd.text} hl={reveal ? (cd.id === 'b' ? cd.hl : []) : []} refHl={reveal && cd.id === 'a' ? 'yesterday' : null} />” <SpeakButton text={cd.text.replace(/[’]/g, "'")} /></p>
           <Uk show={showUk} block>{cd.uk}</Uk>
           <p className="pf-card-cap">{cd.caption}<Uk show={showUk}>{` · ${cd.captionUk}`}</Uk></p>
@@ -2187,7 +2360,7 @@ function ScreenPfComplete({ screen, ctx }) {
     <PfFrame screen={screen} ctx={ctx} head={false} light="gold" className="pf-complete">
       <div className="pf-complete-hero">
         <PfBackdrop bd={c.backdrop} big restored={synced ? 3 : Math.min(3, shown)} className={cx('pf-complete-bd', synced && 'is-synced')}>
-          {c.backdrop && c.backdrop.image && synced && <svg className="pf-break-overlay is-ok" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          {c.backdrop && c.backdrop.image && synced && !PF_FX[pfImgName(c.backdrop.image)] && <svg className="pf-break-overlay is-ok" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
             <path d="M 400 330 Q 600 200 790 300" className="pf-art-link is-ok" /><path d="M 830 300 Q 1040 200 1240 330" className="pf-art-link is-ok" /><path d="M 330 260 Q 800 40 1270 260" className="pf-art-link is-ok" />
           </svg>}
           <div className="pf-console is-sync" role="status" aria-label="Synchronisation">

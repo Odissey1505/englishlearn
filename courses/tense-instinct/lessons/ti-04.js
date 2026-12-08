@@ -35,12 +35,16 @@
   var IMG = 'courses/tense-instinct/assets/l04/';
   var L02 = 'courses/tense-instinct/assets/l02/';
   var PHOTOS = [
-    // 'lesson-04-cover', 'lesson-04-mission', 'lesson-04-mystery', 'lesson-04-reference-lab',
-    // 'lesson-04-present', 'lesson-04-past', 'lesson-04-future', 'lesson-04-three-connections',
-    // 'lesson-04-repair', 'lesson-04-personal-timeline', 'lesson-04-challenge', 'lesson-04-complete',
+    // 'lesson-04-cover' — обкладинки ще немає; 'lesson-04-complete' — поки фото лабораторії з Lesson 02
+    'lesson-04-mission', 'lesson-04-mystery', 'lesson-04-reference-lab',
+    'lesson-04-present', 'lesson-04-past', 'lesson-04-future', 'lesson-04-three-connections',
+    'lesson-04-repair', 'lesson-04-personal-timeline', 'lesson-04-challenge',
+    // картки сцени 02 (The Perfect Mystery)
+    'lesson-04-card-key-yesterday', 'lesson-04-card-door-now', 'lesson-04-card-robot-yesterday', 'lesson-04-card-robot-now',
   ];
   var VIDEO = false; // true — коли assets/l04/lesson-04-intro.mp4 завантажено
   function photo(name) { return PHOTOS.indexOf(name) >= 0 ? IMG + name + '.webp' : null; }
+  // Анімації поверх фото — PF_FX у ti-perfect.jsx (за назвою файлу).
   // art: варіант SVG-ілюстрації (portals | timeline | door | clock | robot | archive | circle | console | memories)
   // tint: past | present | future | gold — колір світла сцени
   function bd(name, art, tint, alt, fallback) {
@@ -110,8 +114,8 @@
           heading: 'The Perfect Connection',
           subtitle: 'It’s not just about when. It’s about the connection.',
           subtitleUk: 'Справа не лише в тому, КОЛИ. Справа у ЗВ’ЯЗКУ.',
-          backdrop: bd('lesson-04-mission', 'portals', 'gold', 'Alex’s time laboratory. Three tall holographic portals stand behind the brass Chrono Compass. The golden energy lines between the portals are broken, and the compass flashes an error.', L02 + 'lab-broken.webp'),
-          video: VIDEO ? { src: IMG + 'lesson-04-intro.mp4', poster: photo('lesson-04-cover') || L02 + 'lab-broken.webp', alt: 'Intro video: the golden connections between three time portals break, and the Chrono Compass malfunctions. No dialogue.' } : null,
+          backdrop: bd('lesson-04-mission', 'portals', 'gold', 'Three glowing glass capsules — violet, cyan and amber — in a dark laboratory, with the brass Chrono Compass in front. The golden dashed connections between them are broken.', L02 + 'lab-broken.webp'),
+          video: VIDEO ? { src: IMG + 'lesson-04-intro.mp4', poster: photo('lesson-04-cover') || photo('lesson-04-mission') || L02 + 'lab-broken.webp', alt: 'Intro video: the golden connections between three time portals break, and the Chrono Compass malfunctions. No dialogue.' } : null,
           status: [
             { id: 'scan', label: 'SYSTEM SCANNING…', state: 'scan' },
             { id: 'loc', label: 'TIME LOCATION', state: 'online' },
@@ -166,12 +170,12 @@
           kicker: 'Scene 02 · Discover',
           subtitle: 'Two sentences. The same action. A different connection.',
           subtitleUk: 'Два речення. Та сама дія. Різний зв’язок.',
-          backdrop: bd('lesson-04-mystery', 'door', 'present', 'Alex stands in front of a locked futuristic laboratory door and searches his pockets for the missing access key.'),
+          backdrop: bd('lesson-04-mystery', 'door', 'present', 'A locked laboratory door with a glowing blue frame. The card reader shows a red light, and only the outline of a missing key is left on the floor.'),
           steps: ['The lost key', 'The robot', 'The formula', 'Discovery'],
           cmp1: {
             cards: [
-              { id: 'a', label: 'Sentence A', tense: 'Past Simple', text: 'I lost my key yesterday.', hl: ['lost', 'yesterday'], uk: 'Я загубив ключ учора.', art: 'key-yesterday', caption: 'Yesterday: the key falls out of Alex’s pocket.', captionUk: 'Учора: ключ випадає з кишені Alex.' },
-              { id: 'b', label: 'Sentence B', tense: 'Present Perfect', text: 'I’ve lost my key.', hl: ['’ve lost'], uk: 'Я загубив ключ (і тепер його немає).', art: 'door-now', caption: 'Now: Alex is standing at a locked door. No key.', captionUk: 'Зараз: Alex стоїть перед зачиненими дверима. Ключа немає.' },
+              { id: 'a', label: 'Sentence A', tense: 'Past Simple', text: 'I lost my key yesterday.', hl: ['lost', 'yesterday'], uk: 'Я загубив ключ учора.', art: 'key-yesterday', image: photo('lesson-04-card-key-yesterday'), alt: 'A golden key lies on the floor; dashed lines show how it fell. A calendar with a tick marks yesterday.', caption: 'Yesterday: the key falls out of Alex’s pocket.', captionUk: 'Учора: ключ випадає з кишені Alex.' },
+              { id: 'b', label: 'Sentence B', tense: 'Present Perfect', text: 'I’ve lost my key.', hl: ['’ve lost'], uk: 'Я загубив ключ (і тепер його немає).', art: 'door-now', image: photo('lesson-04-card-door-now'), alt: 'A young man stands in front of a locked laboratory door and wonders what to do. The card reader shows a red light.', caption: 'Now: Alex is standing at a locked door. No key.', captionUk: 'Зараз: Alex стоїть перед зачиненими дверима. Ключа немає.' },
             ],
             questions: [
               { id: 'm1', prompt: 'Did both actions happen before now?', promptUk: 'Обидві дії сталися до теперішнього моменту?', options: [{ id: 'yes', text: 'Yes' }, { id: 'no', text: 'No' }], answer: 'yes',
@@ -191,8 +195,8 @@
           },
           cmp2: {
             cards: [
-              { id: 'a', label: 'Sentence A', tense: 'Past Simple', text: 'Alex repaired the robot yesterday.', hl: ['repaired', 'yesterday'], uk: 'Alex полагодив робота вчора.', art: 'robot-yesterday', caption: 'A past event: yesterday, in the workshop.', captionUk: 'Подія в минулому: учора, у майстерні.' },
-              { id: 'b', label: 'Sentence B', tense: 'Present Perfect', text: 'Alex has repaired the robot.', hl: ['has repaired'], uk: 'Alex полагодив робота (і зараз він працює).', art: 'robot-now', caption: 'Now: the robot is working.', captionUk: 'Зараз: робот працює.' },
+              { id: 'a', label: 'Sentence A', tense: 'Past Simple', text: 'Alex repaired the robot yesterday.', hl: ['repaired', 'yesterday'], uk: 'Alex полагодив робота вчора.', art: 'robot-yesterday', image: photo('lesson-04-card-robot-yesterday'), alt: 'A small robot on a workbench with a wrench and a calendar: the repair work happened yesterday.', caption: 'A past event: yesterday, in the workshop.', captionUk: 'Подія в минулому: учора, у майстерні.' },
+              { id: 'b', label: 'Sentence B', tense: 'Present Perfect', text: 'Alex has repaired the robot.', hl: ['has repaired'], uk: 'Alex полагодив робота (і зараз він працює).', art: 'robot-now', image: photo('lesson-04-card-robot-now'), alt: 'The repaired robot glows and sends out signals. It is working now.', caption: 'Now: the robot is working.', captionUk: 'Зараз: робот працює.' },
             ],
             questions: [
               { id: 'm5', prompt: 'Sentence A — what is the speaker interested in?', promptUk: 'Речення A — що цікавить мовця?', options: AB('The specific past time', 'The connection with the present'), answer: 'a',
@@ -234,7 +238,7 @@
           kicker: 'Scene 03 · The Reference Point Engine',
           subtitle: 'Move the reference point. Watch the connection.',
           subtitleUk: 'Переміщуй точку відліку. Стеж за зв’язком.',
-          backdrop: bd('lesson-04-reference-lab', 'timeline', 'gold', 'A premium laboratory with a huge horizontal holographic timeline. Three glowing time zones; golden energy connects different moments.'),
+          backdrop: bd('lesson-04-reference-lab', 'timeline', 'gold', 'A holographic timeline: violet past, a bright NOW line and amber future. Golden arcs connect earlier moments to later points.'),
           steps: ['Three reference points', 'Free exploration', 'Mini challenge'],
           model: { en: 'Earlier situation → Reference point', uk: 'Попередня ситуація → точка відліку' },
           modelNote: 'Time goes left → right. But Perfect LOOKS BACK ← from the reference point.',
@@ -312,7 +316,7 @@
           kicker: 'Scene 04 · Module 1 · Present Connection',
           subtitle: 'Present Perfect = looking back from NOW.',
           subtitleUk: 'Present Perfect = погляд назад від «ЗАРАЗ».',
-          backdrop: bd('lesson-04-present', 'robot', 'present', 'Alex examines a repaired robot in a laboratory full of blue and cyan holograms. A golden energy line links an earlier event to the present.'),
+          backdrop: bd('lesson-04-present', 'robot', 'present', 'A small robot on a glowing platform. A golden line connects an earlier task panel to the robot, which is working now.'),
           steps: ['Build it', 'Three connections', 'Connect the situation', 'Choose the focus'],
           dialogue: [
             { en: 'Let’s start with the present.', uk: 'Почнімо з теперішнього.' },
@@ -390,7 +394,7 @@
           kicker: 'Scene 05 · Module 2 · Past Connection',
           subtitle: 'Past Perfect = looking back from a past reference point.',
           subtitleUk: 'Past Perfect = погляд назад від точки відліку в минулому.',
-          backdrop: bd('lesson-04-past', 'archive', 'past', 'Alex analyses holographic recordings of two earlier events in a purple-violet time laboratory full of floating historical data.'),
+          backdrop: bd('lesson-04-past', 'archive', 'past', 'Floating violet panels in a dark laboratory. A golden line links an earlier record to a later moment in the past.'),
           steps: ['Two records', 'The structure', 'What happened first?', 'Build the connection'],
           records: [
             { id: 'stop', time: '7:00', text: 'The robot stopped working.', uk: 'Робот перестав працювати.' },
@@ -461,7 +465,7 @@
           kicker: 'Scene 06 · Module 3 · Future Connection',
           subtitle: 'Future Perfect = looking back from a future reference point.',
           subtitleUk: 'Future Perfect = погляд назад від точки відліку в майбутньому.',
-          backdrop: bd('lesson-04-future', 'clock', 'future', 'Alex prepares the Chrono Compass before an important deadline in a warm amber laboratory with a large glowing clock mechanism.'),
+          backdrop: bd('lesson-04-future', 'clock', 'future', 'A large glowing clock showing eight o’clock. A golden line runs from the centre of the clock to a deadline circle.'),
           steps: ['The deadline', 'The structure', 'Deadline Simulator', 'Complete the prediction'],
           dialogue: [
             { en: 'We have a deadline.', uk: 'У нас дедлайн.' },
@@ -530,7 +534,7 @@
           kicker: 'Scene 07 · One system',
           subtitle: 'Three reference points. One Perfect idea.',
           subtitleUk: 'Три точки відліку. Одна ідея Perfect.',
-          backdrop: bd('lesson-04-three-connections', 'circle', 'gold', 'Three interconnected time portals inside an enormous circular laboratory: violet, cyan and amber light connected by golden energy threads.'),
+          backdrop: bd('lesson-04-three-connections', 'circle', 'gold', 'Three glass capsules — violet for the past, cyan for the present, amber for the future — joined by golden connections around the Chrono Compass.'),
           steps: ['The Perfect Matrix', 'Connection Detector'],
           cards: [
             { key: 'now', tense: 'Present Perfect', refText: 'NOW', aux: 'have / has', auxIn: 'have', v3: 'finished', example: 'I have finished the project.', uk: 'Я закінчив проєкт.',
@@ -579,7 +583,7 @@
           kicker: 'Scene 08 · Repair',
           subtitle: 'Some connections were damaged. Find the broken part and repair it.',
           subtitleUk: 'Деякі зв’язки пошкоджено. Знайди зламану частину й виправ її.',
-          backdrop: bd('lesson-04-repair', 'console', 'gold', 'Alex repairs a damaged holographic timeline console. Broken golden energy lines are gradually being restored.'),
+          backdrop: bd('lesson-04-repair', 'console', 'gold', 'A holographic console under a timeline. Some golden connections are faint and broken; one already glows again.'),
           modes: [
             { id: 'guided', label: 'Guided Mode', uk: 'з вибором', desc: 'Choose the correct part.', descUk: 'Обери правильну частину.' },
             { id: 'challenge', label: 'Challenge Mode', uk: 'самостійно', desc: 'Write the whole correct sentence.', descUk: 'Напиши все речення правильно.' },
@@ -628,7 +632,7 @@
           kicker: 'Scene 09 · Your life',
           subtitle: 'Look back from now, from the past and from the future — in your own life.',
           subtitleUk: 'Подивися назад від «зараз», від минулого й від майбутнього — у власному житті.',
-          backdrop: bd('lesson-04-personal-timeline', 'memories', 'gold', 'A futuristic personal timeline surrounded by floating visual memories of travel, friendship, school, hobbies and future goals.'),
+          backdrop: bd('lesson-04-personal-timeline', 'memories', 'gold', 'A personal timeline: photos of places and memories before NOW, future goals after it, joined by golden arcs.'),
           zones: [
             { key: 'now', title: 'Looking Back from NOW', uk: 'Погляд назад від «ЗАРАЗ»', aux: 'have / has + V3',
               questions: [
@@ -682,7 +686,7 @@
           kicker: 'Scene 10 · Final test',
           subtitle: '12 questions · 4 rounds · Trust your tense instinct.',
           subtitleUk: '12 питань · 4 раунди · Довірся своєму інстинкту часу.',
-          backdrop: bd('lesson-04-challenge', 'portals', 'gold', 'Alex stands before the nearly restored Chrono Compass. Three illuminated time portals glow with powerful golden energy.'),
+          backdrop: bd('lesson-04-challenge', 'portals', 'gold', 'The three capsules glow brightly. Golden connections link the past, the present and the future around the Chrono Compass.'),
           dialogue: [
             { en: 'You’ve restored all three connections.', uk: 'Ти відновив(-ла) усі три зв’язки.' },
             { en: 'Now let’s see if you can recognise them without my help.', uk: 'Тепер подивімося, чи зможеш ти розпізнати їх без моєї допомоги.' },
