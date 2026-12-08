@@ -627,8 +627,9 @@ function TenseMatrixBoard({ ctx, tenses, worlds, aspects, intro }) {
     );
   }
   const cellBtn = (x, i) => (
-    <button key={x.id} type="button" className={cx('ti-mx-cell', `w-${x.time}`, sel === x.id && 'is-selected', (S.seen || []).includes(x.id) && 'is-seen')}
-      style={{ '--i': i }} aria-pressed={sel === x.id} onClick={() => pick(x.id)} aria-label={`${x.name}: ${x.iForm}`}>
+    <button key={x.id} type="button" className={cx('ti-mx-cell', `w-${x.time}`, sel === x.id && 'is-selected', (S.seen || []).includes(x.id) && 'is-seen', x.isNew && 'is-new')}
+      style={{ '--i': i }} aria-pressed={sel === x.id} onClick={() => pick(x.id)} aria-label={`${x.name}: ${x.iForm}${x.isNew ? ' (new in this lesson)' : ''}`}>
+      {x.isNew && <span className="ti-mx-new" aria-hidden="true">{x.newLabel || 'NEW'}</span>}
       <span className="ti-mx-form">{x.iForm}</span><span className="ti-mx-name">{x.name}</span>
     </button>
   );

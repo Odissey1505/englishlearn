@@ -690,6 +690,7 @@ function LessonPlayer({ lesson, unit, content, startIndex, onIndex, isTeacher, g
     goToScreen: (id) => { const i = screens.findIndex(s => s.id === id); if (i >= 0) go2(i); },
     lstate, sstate: lstate[sid] || {}, setS: (fn) => setLState(sid, fn), setLState, resetScreen: () => resetScreenState(sid),
     showUk, setShowUk, teacherMode: isT, isTeacher, persist,
+    focus: focus || presenting, // Focus / Presentation — екрани можуть показувати порівняння послідовно
     completeLesson, lessonCompleted, visited: (lstate._nav || {}).visited || [],
   };
   if (!screen) return <LessonPlaceholder lesson={lesson} unit={unit} go={go} />;
