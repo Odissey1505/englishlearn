@@ -453,11 +453,166 @@ function LnActivityArt({ scene, lens }) {
 
 /* ── Тижнева смужка: «звичка» як цілий візерунок ── */
 const LN_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-function LnWeek({ days, label }) {
+// cycle: дні «збираються» по черзі, на кожен день звички — клацання затвора; в кінці видно весь візерунок
+function LnWeek({ days, label, cycle }) {
+  const reduced = useReducedMotion();
+  const [step, setStep] = useState(() => (cycle && !reduced ? -1 : 7));
+  useEffect(() => {
+    if (step >= 7) return;
+    const t = setTimeout(() => setStep(n => n + 1), step < 0 ? 650 : 480);
+    return () => clearTimeout(t);
+  }, [step]);
+  const flash = step >= 0 && step < 7 && days[step];
   return (
-    <div className="ln-week" role="img" aria-label={`Pattern: ${label}. ${LN_DAYS.filter((d, i) => days[i]).join(', ')}.`}>
-      {LN_DAYS.map((d, i) => <span key={d} className={cx('ln-week-d', days[i] && 'is-on')} style={{ '--i': i }}><b>{d.slice(0, 2)}</b><i /></span>)}
-      <span className="ln-week-l">{label}</span>
+    <>
+      {flash && <span className="ln-week-flash" key={step} aria-hidden="true" />}
+      <div className={cx('ln-week', step < 7 && 'is-cycling', step >= 7 && 'is-whole')} role="img" aria-label={`Pattern: ${label}. ${LN_DAYS.filter((d, i) => days[i]).join(', ')}.`}>
+        {LN_DAYS.map((d, i) => <span key={d} className={cx('ln-week-d', days[i] && i <= step && 'is-on', i === step && 'is-cur')}><b>{d.slice(0, 2)}</b><i /></span>)}
+        <span className="ln-week-l">{label}</span>
+      </div>
+    </>
+  );
+}
+
+/* ═══ Фото Lesson 03 + анімації поверх них ═════════════════════
+ * Координати — у пікселях самих файлів з assets/l03 (viewBox = розмір фото,
+ * тому накладки точно лягають на кадр при будь-якому масштабі).
+ * Якщо заміниш фото на кадр з іншою композицією — онови числа тут.
+ * Simple (фото): кадр нерухомий, тижнева смужка «збирає» звичку день за днем.
+ * Continuous (відео): камера повільно рухається, сцена «живе» (дія в процесі).
+ * ═══════════════════════════════════════════════════════════════ */
+const LN_FX = {
+  study: { w: 1584, h: 990, lamp: [1172, 524], pencil: [1029, 646] },
+  emma: { w: 1600, h: 900, lamp: [184, 171], candle: [1192, 539], book: [712, 467] },
+  leo: { w: 1600, h: 900, ball: [739, 800], beams: [70, 150, 420, 560] },
+  maya: { w: 1600, h: 900, sun: [128, 117] },
+  kitchen: { w: 1800, h: 600, phone: [1340, 285, 110, 190], clock: [1222, 160, 98], pan: [600, 395] },
+};
+const LN_COMPASS_PTS = {
+  broken: { s: [355, 420], c: [1208, 420], lamp: [781, 115], badge: [781, 544] },
+  restored: { s: [347, 432], c: [1222, 432], lamp: [782, 131], badge: [782, 552] },
+};
+const lnRand = (i, k) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
+
+function LnFx({ w, h, className, children }) {
+  return <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="xMidYMid slice" className={cx('ln-fx', className)} aria-hidden="true">{children}</svg>;
+}
+function LnGlowDefs({ u }) {
+  const g = (id, color, mid = 0.3) => (
+    <radialGradient id={`${u}-${id}`}><stop offset="0" stopColor={color} stopOpacity="0.85" /><stop offset="0.42" stopColor={color} stopOpacity={mid} /><stop offset="1" stopColor={color} stopOpacity="0" /></radialGradient>
+  );
+  return (
+    <defs>
+      {g('warm', '#FFC877')}{g('gold', '#F5C76B')}{g('cyan', '#38D5F2')}{g('red', '#FF4D5E')}{g('green', '#34D399')}{g('white', '#FFFFFF', 0.2)}
+    </defs>
+  );
+}
+
+// «Живі» деталі сцени під лінзою Continuous
+function LnSceneFx({ kind }) {
+  const u = useTwUid('fx');
+  const f = LN_FX[kind]; if (!f) return null;
+  return (
+    <LnFx w={f.w} h={f.h} className={`is-${kind}`}>
+      <LnGlowDefs u={u} />
+      {kind === 'study' && <>
+        <circle cx={f.lamp[0]} cy={f.lamp[1]} r="330" fill={`url(#${u}-warm)`} className="ln-fx-lamp" />
+        <g transform={`translate(${f.pencil[0]} ${f.pencil[1]})`}><g className="ln-fx-write"><circle r="16" fill={`url(#${u}-white)`} /><circle r="3" className="ln-fx-dot" /></g></g>
+      </>}
+      {kind === 'emma' && <>
+        <circle cx={f.lamp[0]} cy={f.lamp[1]} r="340" fill={`url(#${u}-warm)`} className="ln-fx-lamp" />
+        <circle cx={f.candle[0]} cy={f.candle[1]} r="95" fill={`url(#${u}-warm)`} className="ln-fx-candle" />
+        <g transform={`translate(${f.book[0]} ${f.book[1]})`}><ellipse rx="44" ry="86" fill={`url(#${u}-white)`} className="ln-fx-page" /></g>
+      </>}
+      {kind === 'leo' && <>
+        {Array.from({ length: 18 }, (_, i) => {
+          const [x0, y0, bw, bh] = f.beams;
+          return <circle key={i} cx={x0 + lnRand(i, 1) * bw} cy={y0 + lnRand(i, 2) * bh} r={2 + lnRand(i, 3) * 3.5} className="ln-fx-dust" style={{ '--i': i, '--d': `${4 + lnRand(i, 4) * 4}s` }} />;
+        })}
+        <g transform={`translate(${f.ball[0]} ${f.ball[1]})`}><ellipse rx="62" ry="15" className="ln-fx-ring" /><ellipse rx="62" ry="15" className="ln-fx-ring is-2" /></g>
+      </>}
+      {kind === 'maya' && <>
+        <circle cx={f.sun[0]} cy={f.sun[1]} r="230" fill={`url(#${u}-warm)`} className="ln-fx-sun" />
+        {Array.from({ length: 10 }, (_, i) => (
+          <g key={i} className="ln-fx-leaf" style={{ '--x': `${120 + lnRand(i, 5) * 1400}px`, '--i': i, '--d': `${6 + lnRand(i, 6) * 5}s`, '--s': lnRand(i, 7) > 0.5 ? 1 : -1 }}>
+            <path d="M 0 -12 C 9 -7 9 7 0 12 C -9 7 -9 -7 0 -12 Z" style={{ fill: ['#E8A33A', '#D9822B', '#F2C14E'][i % 3] }} />
+          </g>
+        ))}
+      </>}
+    </LnFx>
+  );
+}
+
+// Фото сцени з лінзою: Simple — нерухомий кадр; Continuous — камера рухається + «живі» деталі
+function LnPhotoScene({ src, alt, lens, fx, onFail }) {
+  const live = lens === 'continuous';
+  return (
+    <div className={cx('ln-kb', live && 'is-live', live && fx === 'maya' && 'is-track')}>
+      <img src={src} alt={alt || ''} onError={onFail} decoding="async" />
+      {live && <LnSceneFx kind={fx} />}
+    </div>
+  );
+}
+
+// Chrono Compass на фото: broken → restoring (лінзи спалахують, кадр змінюється) → restored
+function LnCompassPhoto({ broken, restored, phase = 'broken', fallback }) {
+  const u = useTwUid('cp');
+  const [failed, setFailed] = useState(false);
+  if (failed || (phase === 'broken' ? !broken : !restored)) return fallback || null;
+  const B = LN_COMPASS_PTS.broken, R = LN_COMPASS_PTS.restored;
+  const P = phase === 'broken' ? B : R;
+  const pill = (p, cls) => <rect x={p.badge[0] - 136} y={p.badge[1] - 22} width="272" height="44" rx="22" className={cls} />;
+  return (
+    <div className={cx('ln-cp', `is-${phase}`)}>
+      {phase !== 'restored' && broken && <img className="ln-cp-img is-broken" src={broken} alt="" onError={() => setFailed(true)} />}
+      {phase !== 'broken' && <img className="ln-cp-img is-restored" src={restored} alt="" onError={() => setFailed(true)} />}
+      <LnFx w={1600} h={900}>
+        <LnGlowDefs u={u} />
+        {phase === 'broken' && <>
+          <circle cx={P.lamp[0]} cy={P.lamp[1]} r="90" fill={`url(#${u}-red)`} className="ln-cp-alarm" />
+          <circle cx={P.s[0]} cy={P.s[1]} r="114" className="ln-cp-dim" />
+          <circle cx={P.c[0]} cy={P.c[1]} r="114" className="ln-cp-dim is-2" />
+          <path d={`M ${P.s[0] - 60} ${P.s[1] - 70} l 40 52 l -22 30 l 34 46`} className="ln-cp-spark" />
+          <path d={`M ${P.c[0] + 50} ${P.c[1] - 64} l -34 44 l 26 28 l -40 50`} className="ln-cp-spark is-2" />
+          {pill(P, 'ln-cp-err')}
+        </>}
+        {phase !== 'broken' && <>
+          <circle cx={R.s[0]} cy={R.s[1]} r="190" fill={`url(#${u}-gold)`} className="ln-cp-glow is-s" />
+          <circle cx={R.c[0]} cy={R.c[1]} r="190" fill={`url(#${u}-cyan)`} className="ln-cp-glow is-c" />
+          <circle cx={R.lamp[0]} cy={R.lamp[1]} r="80" fill={`url(#${u}-green)`} className="ln-cp-ok" />
+          {pill(R, 'ln-cp-okpill')}
+        </>}
+        {phase === 'restoring' && <>
+          <circle cx={B.s[0]} cy={B.s[1]} r="260" fill={`url(#${u}-gold)`} className="ln-cp-burst is-s" />
+          <circle cx={B.c[0]} cy={B.c[1]} r="260" fill={`url(#${u}-cyan)`} className="ln-cp-burst is-c" />
+          <rect width="1600" height="900" className="ln-cp-flash" />
+        </>}
+      </LnFx>
+    </div>
+  );
+}
+
+// Past World: кухня. 0 — спогад ще не почався; 1–2 — готування триває (пара, секундна стрілка);
+// 3 — дзвонить телефон: екран вмикається, хвилі дзвінка, камера на мить наближається.
+function LnMemoryPhoto({ src, phase, onFail }) {
+  const u = useTwUid('mp');
+  const f = LN_FX.kitchen;
+  const [x, y, w, h] = f.phone; const [cxk, cyk, r] = f.clock;
+  const px = x + w / 2, py = y + h / 2;
+  return (
+    <div className={cx('ln-mem-photo', `is-p${phase}`)} role="img" aria-label={phase >= 3 ? 'Yesterday evening in the kitchen: dinner is cooking on the stove and the phone on the counter is ringing.' : 'Yesterday evening in the kitchen: dinner is cooking on the stove; the phone on the counter is quiet.'}>
+      <div className="ln-mem-cam" style={{ transformOrigin: `${(px / f.w) * 100}% ${(py / f.h) * 100}%` }}>
+        <img src={src} alt="" onError={onFail} decoding="async" />
+        <LnFx w={f.w} h={f.h}>
+          <LnGlowDefs u={u} />
+          <circle cx={f.pan[0]} cy={f.pan[1] + 70} r="280" fill={`url(#${u}-warm)`} className="ln-mp-stove" />
+          <g className="ln-mp-steam">{[0, 1, 2, 3, 4].map(i => <path key={i} d={`M ${520 + i * 42} 370 C ${496 + i * 42} 300 ${560 + i * 42} 250 ${528 + i * 42} 170`} style={{ '--i': i }} />)}</g>
+          <g transform={`translate(${cxk} ${cyk})`}><g className="ln-mp-hand"><circle r={r} className="ln-mp-hand-box" /><line x1="0" y1="16" x2="0" y2={-r + 8} /></g><circle r="5" className="ln-mp-hub" /></g>
+          <circle cx={px} cy={py} r="190" fill={`url(#${u}-gold)`} className="ln-mp-glow" />
+          <rect x={x} y={y} width={w} height={h} rx="15" className="ln-mp-screen" />
+          <g transform={`translate(${px} ${py})`} className="ln-mp-ring">{[0, 1, 2].map(i => <ellipse key={i} rx={w * 0.95} ry={h * 0.72} style={{ '--i': i }} />)}</g>
+        </LnFx>
+      </div>
     </div>
   );
 }
@@ -479,6 +634,8 @@ function LnHero({ backdrop = {}, className, children, overlay }) {
 /* ── Past World: спогад на часовій осі ── */
 function LnMemory({ ex, phase, setPhase, showUk }) {
   const reduced = useReducedMotion();
+  const [imgFailed, setImgFailed] = useState(false);
+  const usePhoto = ex.image && !imgFailed;
   const timers = useRef([]);
   const clear = () => { timers.current.forEach(clearTimeout); timers.current = []; };
   useEffect(() => clear, []);
@@ -495,6 +652,7 @@ function LnMemory({ ex, phase, setPhase, showUk }) {
   return (
     <div className={cx('ln-memory', `is-p${phase}`)}>
       <div className="ln-mem-stage">
+        {usePhoto ? <LnMemoryPhoto src={ex.image} phase={phase} onFail={() => setImgFailed(true)} /> :
         <svg viewBox="0 0 640 210" className="ln-mem-scene" role="img" aria-label="Yesterday evening in the kitchen: a pan on the stove and a phone on the counter.">
           <rect width="640" height="210" className="ln-mem-wall" />
           <rect x="40" y="26" width="120" height="84" rx="4" className="ln-mem-window" />
@@ -505,7 +663,7 @@ function LnMemory({ ex, phase, setPhase, showUk }) {
           <g className="ln-mem-steam">{[0, 1, 2].map(i => <path key={i} d={`M ${170 + i * 26} 100 C ${160 + i * 26} 82 ${184 + i * 26} 72 ${172 + i * 26} 52`} style={{ '--i': i }} />)}</g>
           <g transform="translate(470 132)"><g className="ln-mem-phone"><rect x="-14" y="-24" width="28" height="44" rx="6" /><rect x="-10" y="-18" width="20" height="30" rx="2" className="ln-mem-screen" />
             <g className="ln-mem-waves"><path d="M 22 -16 Q 32 -4 22 8" /><path d="M 30 -24 Q 46 -4 30 16" /><path d="M -22 -16 Q -32 -4 -22 8" /><path d="M -30 -24 Q -46 -4 -30 16" /></g></g></g>
-        </svg>
+        </svg>}
         <svg viewBox="0 0 640 132" className="ln-mem-tl" role="img" aria-label="Timeline: cooking dinner is already in progress; the phone rings in the middle of it, and the cooking continues.">
           <line x1="24" y1="92" x2="616" y2="92" className="ln-mem-axis" />
           <text x="24" y="122" className="tl-label">YESTERDAY EVENING</text>
@@ -619,8 +777,15 @@ function LnMatrix({ forms, explored = [], current, onPick }) {
 }
 
 /* ── Бейдж Perspective Master ── */
-function LnBadge({ title, subtitle }) {
+function LnBadge({ title, subtitle, image }) {
   const u = useTwUid('lb');
+  const [failed, setFailed] = useState(false);
+  if (image && !failed) return (
+    <div className="ln-badge is-photo" role="img" aria-label={`${title} — ${subtitle}`}>
+      <img src={image} alt="" onError={() => setFailed(true)} />
+      <span className="ln-badge-shine" style={{ WebkitMaskImage: `url(${image})`, maskImage: `url(${image})` }} aria-hidden="true" />
+    </div>
+  );
   return (
     <svg viewBox="0 0 240 270" className="ln-badge" role="img" aria-label={`${title} — ${subtitle}`}>
       <defs>
@@ -659,8 +824,10 @@ function ScreenLnBriefing({ screen, ctx }) {
   useEffect(() => { if (solved && !S.done) { ctx.setS(p => ({ ...p, done: true })); } }, [solved]);
   const statusPanel = (
     <div className={cx('ln-status', (S.seen || reduced) && 'is-static')} role="status" aria-label="Chrono Compass status">
-      <div className="ln-status-h"><TiIcon name="compass" size={15} /> Chrono Compass</div>
-      <ul>{c.status.map((s, i) => <li key={s.id} className={cx('ln-status-row', `is-${s.state}`)} style={{ '--i': i }}><i aria-hidden="true" /> <span>{s.label}</span> <b>{s.state.toUpperCase()}</b></li>)}</ul>
+      <div className="ln-status-main">
+        <div className="ln-status-h"><TiIcon name="compass" size={15} /> Chrono Compass</div>
+        <ul>{c.status.map((s, i) => <li key={s.id} className={cx('ln-status-row', `is-${s.state}`)} style={{ '--i': i }}><i aria-hidden="true" /> <span>{s.label}</span> <b>{s.state.toUpperCase()}</b></li>)}</ul>
+      </div>
       <div className="ln-error">
         <div className="ln-error-t"><TiIcon name="alert" size={16} /> {c.error.title}</div>
         {c.error.lines.map((l, i) => <p key={i} style={{ '--i': i }}>&gt; {l}</p>)}
@@ -675,9 +842,18 @@ function ScreenLnBriefing({ screen, ctx }) {
         <p className="ti-cover-sub">{c.subtitle}</p>
         <Uk show={ctx.showUk} block>{c.subtitleUk}</Uk>
       </header>
-      <LnHero backdrop={c.backdrop} className="ln-brief-hero" overlay={statusPanel}>
-        <LnCompassArt simple={false} continuous={false} phase="broken" />
-      </LnHero>
+      {c.backdrop.photo ? (
+        <>
+          <figure className="ln-hero ln-photo-hero" role="img" aria-label={c.backdrop.alt}>
+            <LnCompassPhoto broken={c.backdrop.photo} phase="broken" fallback={<LnCompassArt simple={false} continuous={false} phase="broken" />} />
+          </figure>
+          <div className="ln-status-below">{statusPanel}</div>
+        </>
+      ) : (
+        <LnHero backdrop={c.backdrop} className="ln-brief-hero" overlay={statusPanel}>
+          <LnCompassArt simple={false} continuous={false} phase="broken" />
+        </LnHero>
+      )}
       <div className="ln-brief-row">
         <div className="ln-brief-talk">
           <LnDialogue lines={c.dialogue} count={count} showUk={ctx.showUk} />
@@ -713,9 +889,9 @@ function LnViewPanel({ p, marks, showUk, reveal }) {
   return (
     <figure className={cx('ln-view', `is-${p.lens}`)}>
       <div className="ln-view-media">
-        {p.image && !failed ? <img src={p.image} alt={p.alt} onError={() => setFailed(true)} decoding="async" /> : <div className="ln-view-art" role="img" aria-label={p.alt}><LnRoomArt lens={p.lens} /></div>}
+        {p.image && !failed ? <LnPhotoScene src={p.image} alt={p.alt} lens={p.lens} fx="study" onFail={() => setFailed(true)} /> : <div className="ln-view-art" role="img" aria-label={p.alt}><LnRoomArt lens={p.lens} /></div>}
         <LnLensFrame lens={p.lens} label={p.label} />
-        {p.lens === 'simple' && <LnWeek days={[1, 1, 1, 1, 1, 1, 1]} label="every day" />}
+        {p.lens === 'simple' && <LnWeek days={[1, 1, 1, 1, 1, 1, 1]} label="every day" cycle />}
         <span className="ln-view-k">{p.id}</span>
       </div>
       <figcaption>
@@ -774,12 +950,13 @@ function ScreenLnViews({ screen, ctx }) {
 function LnSceneView({ sc, lens }) {
   const [failed, setFailed] = useState(false);
   const f = sc[lens];
+  const src = (sc.images && sc.images[lens]) || sc.image;
   return (
     <figure className={cx('ln-sceneview', `is-${lens}`)}>
-      {sc.image && !failed ? <img src={sc.image} alt={`${sc.name}: ${sc.activity}`} onError={() => setFailed(true)} decoding="async" />
+      {src && !failed ? <LnPhotoScene src={src} alt={`${sc.name}: ${f.text}`} lens={lens} fx={sc.id} onFail={() => setFailed(true)} />
         : <div className="ln-view-art" role="img" aria-label={`${sc.name}, ${sc.activity}. ${lens === 'simple' ? 'A still photo with a weekly pattern.' : 'A moving video: the action is in progress.'}`}><LnActivityArt scene={sc.id} lens={lens} /></div>}
       <LnLensFrame lens={lens} label={lens === 'simple' ? 'Photo · the whole pattern' : 'Video · in progress'} />
-      {lens === 'simple' && <LnWeek days={f.days} label={f.pattern} />}
+      {lens === 'simple' && <LnWeek days={f.days} label={f.pattern} cycle />}
     </figure>
   );
 }
@@ -861,7 +1038,9 @@ function ScreenLnSwitch({ screen, ctx }) {
       )}
       {steps.cur === 2 && (
         <div className="ln-recovered">
-          <div className="ln-recovered-art"><LnCompassArt simple continuous phase="restoring" /></div>
+          {c.recovered.images && c.recovered.images.restored
+            ? <div className="ln-recovered-art is-photo" role="img" aria-label="The Chrono Compass is repaired: the Simple Lens glows gold and the Continuous Lens glows blue."><LnCompassPhoto broken={c.recovered.images.broken} restored={c.recovered.images.restored} phase="restoring" fallback={<LnCompassArt simple continuous phase="restoring" />} /></div>
+            : <div className="ln-recovered-art"><LnCompassArt simple continuous phase="restoring" /></div>}
           <div className="ln-recovered-txt" role="status">
             <div className="ti-eyebrow"><TiIcon name="check" size={15} /> Status update</div>
             <h3 className="ln-big">{c.recovered.title}</h3>
@@ -1586,10 +1765,19 @@ function ScreenLnComplete({ screen, ctx }) {
   const up = ctx.upcomingLesson;
   return (
     <div className="ti-l02 ti-l03 ln-complete">
-      <LnHero backdrop={c.backdrop} className={cx('ln-complete-hero', `is-${phase}`)}
-        overlay={<div className="ln-complete-title" role="status"><div className="ti-eyebrow">{c.kicker}</div><h2 className="ti-cover-title">{c.final.title}</h2><p className="ln-complete-sub">{c.final.sub}</p></div>}>
-        <LnCompassArt simple continuous phase={phase} />
-      </LnHero>
+      {c.backdrop.photo ? (
+        <>
+          <div className="ln-complete-title is-above" role="status"><div className="ti-eyebrow">{c.kicker}</div><h2 className="ti-cover-title">{c.final.title}</h2><p className="ln-complete-sub">{c.final.sub}</p></div>
+          <figure className={cx('ln-hero ln-photo-hero', `is-${phase}`)} role="img" aria-label={c.backdrop.alt}>
+            <LnCompassPhoto broken={c.backdrop.brokenPhoto} restored={c.backdrop.photo} phase={phase} fallback={<LnCompassArt simple continuous phase={phase} />} />
+          </figure>
+        </>
+      ) : (
+        <LnHero backdrop={c.backdrop} className={cx('ln-complete-hero', `is-${phase}`)}
+          overlay={<div className="ln-complete-title" role="status"><div className="ti-eyebrow">{c.kicker}</div><h2 className="ti-cover-title">{c.final.title}</h2><p className="ln-complete-sub">{c.final.sub}</p></div>}>
+          <LnCompassArt simple continuous phase={phase} />
+        </LnHero>
+      )}
       <LnDialogue lines={c.dialogue} showUk={ctx.showUk} />
       <section className="ln-sum" aria-labelledby="ln-sum-h">
         <h3 id="ln-sum-h" className="ti-h3"><TiIcon name="grid" size={17} /> One system: six perspectives</h3>
@@ -1610,7 +1798,7 @@ function ScreenLnComplete({ screen, ctx }) {
       <section className={cx('ti-final-status tw-status', allOk && 'is-complete')} aria-live="polite">
         {allOk ? (
           <div className="tw-award">
-            <LnBadge title={c.badge.title} subtitle={c.badge.subtitle} />
+            <LnBadge title={c.badge.title} subtitle={c.badge.subtitle} image={c.badge.image} />
             <div>
               <div className="ti-eyebrow"><TiIcon name="award" size={15} /> Badge earned</div>
               <h3 className="ti-h2">{c.badge.title}</h3>

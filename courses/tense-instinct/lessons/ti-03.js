@@ -7,10 +7,12 @@
  * Історія продовжує Lesson 02: Alex (15) і Chrono Compass.
  *   TIME tells us WHEN.  ASPECT tells us HOW WE SEE the action.
  *
- * ЗОБРАЖЕННЯ. Фони світів і лабораторії беруться з Lesson 02
- * (assets/l02/…). Нові сцени Lesson 03 поки показують вбудовані
- * SVG-ілюстрації. Щоб додати фото: поклади файл у assets/l03/
- * (16:9, .webp) і допиши його назву (без .webp) у PHOTOS нижче.
+ * ЗОБРАЖЕННЯ. Фони світів (Lesson 04–07) — з Lesson 02 (assets/l02/…).
+ * Фото Lesson 03 лежать в assets/l03/ і перелічені в PHOTOS нижче.
+ * Якщо назви немає в PHOTOS (або файл не завантажився), показується
+ * вбудована SVG-ілюстрація. Анімації поверх фото (ti-lenses.jsx,
+ * LN_FX / LN_COMPASS_PTS) прив’язані до координат саме цих фото:
+ * якщо заміниш кадр з іншою композицією, онови там координати.
  * Список кадрів і описи — у assets/l03/README.md.
  *
  * Кожне питання має сталий id (для прогресу й статистики).
@@ -20,7 +22,10 @@
   var IMG = 'courses/tense-instinct/assets/l03/';
   var L02 = 'courses/tense-instinct/assets/l02/';
   var PHOTOS = [
-    // 'lesson03-mission-briefing', 'lesson03-study-habit', 'lesson03-study-now', …
+    'lesson03-mission-briefing', 'lesson03-mission-complete', 'lesson03-past-memory',
+    'lesson03-study-habit', 'lesson03-study-now',
+    'lesson03-scene-emma', 'lesson03-scene-leo-simple', 'lesson03-scene-leo-continuous',
+    'lesson03-scene-maya-simple', 'lesson03-scene-maya-continuous', 'lesson03-badge',
   ];
   function photo(name) { return PHOTOS.indexOf(name) >= 0 ? IMG + name + '.webp' : null; }
   var WORLD_IMG = { past: L02 + 'world-past.webp', present: L02 + 'world-present.webp', future: L02 + 'world-future.webp' };
@@ -146,7 +151,7 @@
           instructions: 'Try both lenses in every scene.',
           instructionsUk: 'Спробуй обидві лінзи в кожній сцені.',
           scenes: [
-            { id: 'emma', name: 'Emma', activity: 'reading', icon: 'book', image: photo('lesson03-scene-emma'),
+            { id: 'emma', name: 'Emma', activity: 'reading', icon: 'book', images: { simple: photo('lesson03-scene-emma'), continuous: photo('lesson03-scene-emma') },
               simple: { text: 'Emma reads books every evening.', verb: 'reads', marker: 'every evening', uk: 'Емма читає книжки щовечора.',
                 days: [1, 1, 1, 1, 1, 1, 1], pattern: 'every evening',
                 meaning: 'A habit. Emma reads in the evenings — she may not be reading at the moment.', meaningUk: 'Звичка. Емма читає вечорами — зараз вона може й не читати.',
@@ -154,7 +159,7 @@
               continuous: { text: 'Emma is reading a book right now.', verb: 'is reading', marker: 'right now', uk: 'Емма читає книжку просто зараз.',
                 meaning: 'An action in progress. She started reading and hasn’t finished yet.', meaningUk: 'Дія в процесі. Вона почала читати й ще не закінчила.',
                 timeline: { ref: { x: 60, label: 'right now' }, items: [{ t: 'span', from: 46, to: 74, ongoing: true, open: 'both', label: 'in progress' }] } } },
-            { id: 'leo', name: 'Leo', activity: 'basketball', icon: 'ball', image: photo('lesson03-scene-leo'),
+            { id: 'leo', name: 'Leo', activity: 'basketball', icon: 'ball', images: { simple: photo('lesson03-scene-leo-simple'), continuous: photo('lesson03-scene-leo-continuous') },
               simple: { text: 'Leo plays basketball on Fridays.', verb: 'plays', marker: 'on Fridays', uk: 'Лео грає в баскетбол по п’ятницях.',
                 days: [0, 0, 0, 0, 1, 0, 0], pattern: 'on Fridays',
                 meaning: 'A regular activity: every Friday. Today could be Tuesday!', meaningUk: 'Регулярне заняття: щоп’ятниці. А сьогодні може бути вівторок!',
@@ -162,7 +167,7 @@
               continuous: { text: 'Leo is playing basketball at the moment.', verb: 'is playing', marker: 'at the moment', uk: 'Лео зараз грає в баскетбол.',
                 meaning: 'An action in progress. The game is happening as we watch.', meaningUk: 'Дія в процесі. Гра відбувається на наших очах.',
                 timeline: { ref: { x: 60, label: 'at the moment' }, items: [{ t: 'span', from: 46, to: 74, ongoing: true, open: 'both', label: 'in progress' }] } } },
-            { id: 'maya', name: 'Maya', activity: 'walking to school', icon: 'backpack', image: photo('lesson03-scene-maya'),
+            { id: 'maya', name: 'Maya', activity: 'walking to school', icon: 'backpack', images: { simple: photo('lesson03-scene-maya-simple'), continuous: photo('lesson03-scene-maya-continuous') },
               simple: { text: 'Maya usually walks to school.', verb: 'walks', marker: 'usually', uk: 'Мая зазвичай ходить до школи пішки.',
                 days: [1, 1, 1, 1, 1, 0, 0], pattern: 'usually (school days)',
                 meaning: 'Her normal routine on school days.', meaningUk: 'Її звичний розпорядок у шкільні дні.',
@@ -197,7 +202,7 @@
               hint: 'Think about the video view: “is reading”, “is playing”, “is walking”.', hintUk: 'Згадай «відео»: «is reading», «is playing», «is walking».',
               explanation: 'Yes. The Continuous Lens “records a video”: the action has started and is still going on at that time.', explanationUk: 'Так. Continuous Lens «знімає відео»: дія почалася й ще триває в цей час.' },
           ],
-          recovered: { title: 'Lenses Recovered', next: 'Next mission: test them across all three Time Worlds.', nextUk: 'Наступна місія: перевір їх у всіх трьох світах часу.' },
+          recovered: { images: { broken: photo('lesson03-mission-briefing'), restored: photo('lesson03-mission-complete') }, title: 'Lenses Recovered', next: 'Next mission: test them across all three Time Worlds.', nextUk: 'Наступна місія: перевір їх у всіх трьох світах часу.' },
         },
         teacher: {
           prompts: ['Switch the lens. What changed in the sentence? (verb form) What changed in the meaning?', 'Is Emma reading at this moment in the Simple sentence?'],
@@ -289,6 +294,7 @@
             kind: 'memory',
             sentence: 'I was cooking dinner when my phone rang.',
             uk: 'Я готував вечерю, коли задзвонив мій телефон.',
+            image: photo('lesson03-past-memory'),
             background: { text: 'I was cooking dinner', label: 'already in progress', labelUk: 'вже тривало' },
             event: { text: 'my phone rang', label: 'one event', labelUk: 'одна подія' },
             steps: [
@@ -671,7 +677,7 @@
       { id: 's12', type: 'ln-complete', section: 'Mission Complete', title: 'Perspective Restored', navTitle: 'Mission Complete', minutes: 1,
         content: {
           kicker: 'Screen 12 · Mission Complete',
-          backdrop: { image: L02 + 'lab-restored.webp', alt: 'The laboratory is calm. The Chrono Compass works again: the Simple Lens glows gold, the Continuous Lens glows blue, and all three portals are lit.' },
+          backdrop: { image: L02 + 'lab-restored.webp', photo: photo('lesson03-mission-complete'), brokenPhoto: photo('lesson03-mission-briefing'), alt: 'The laboratory is calm. The Chrono Compass works again: the Simple Lens glows gold, the Continuous Lens glows blue, and all three portals are lit.' },
           dialogue: [
             { who: 'alex', en: 'I get it now. It’s not just about when something happens.', uk: 'Тепер я розумію. Справа не лише в тому, коли щось відбувається.' },
             { who: 'system', en: 'Exactly. It’s also about how you choose to see the action.', uk: 'Саме так. Справа ще й у тому, як ти вирішуєш бачити дію.' },
@@ -702,7 +708,7 @@
             { screen: 's10', label: 'My Life: answer at least one question from each time world' },
             { screen: 's11', label: 'Instinct Challenge: finish a round (any score)' },
           ],
-          badge: { title: 'Perspective Master', subtitle: 'The Two Lenses Restored', subtitleUk: 'Дві лінзи відновлено' },
+          badge: { image: photo('lesson03-badge'), title: 'Perspective Master', subtitle: 'The Two Lenses Restored', subtitleUk: 'Дві лінзи відновлено' },
         },
         teacher: {
           prompts: ['What is the biggest difference between Simple and Continuous?'],
